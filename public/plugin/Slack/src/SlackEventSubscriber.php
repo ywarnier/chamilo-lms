@@ -1,0 +1,234 @@
+<?php
+
+/* For licensing terms, see /license.txt */
+
+declare(strict_types=1);
+
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Event\AnnouncementCreatedEvent;
+use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
+use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
+use Chamilo\PluginBundle\Slack\SlackClient;
+use Chamilo\PluginBundle\Slack\SlackLinks;
+use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Console\ConsoleEvents;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/**
+ * Turns Chamilo events into Slack messages.
+ *
+ * Messages are queued and only sent once the response has gone to the browser (kernel.terminate),
+ * so Slack's latency or an outage never slows down or breaks the teacher's or learner's action.
+ * Only content visible to the whole course goes to the channel; grades only go to the learner.
+ */
+class SlackEventSubscriber implements EventSubscriberInterface
+{
+    /**
+     * @var array<int, Closure(SlackClient): void>
+     */
+    private array $queue = [];
+
+    private bool $shutdownRegistered = false;
+
+    private ?SlackClient $client = null;
+
+    public function __construct(
+        private readonly HttpClientInterface $httpClient,
+        private readonly LoggerInterface $logger,
+    ) {}
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            Events::ANNOUNCEMENT_CREATED => 'onAnnouncementCreated',
+            Events::ASSIGNMENT_CREATED => 'onAssignmentCreated',
+            Events::FORUM_POST_PUBLISHED => 'onForumPostPublished',
+            Events::GRADEBOOK_RESULTS_SAVED => 'onGradebookResultsSaved',
+            KernelEvents::TERMINATE => 'flush',
+            ConsoleEvents::TERMINATE => 'flush',
+        ];
+    }
+
+    public function onAnnouncementCreated(AnnouncementCreatedEvent $event): void
+    {
+        $announcement = $event->getAnnouncement();
+        $course = $event->getCourse();
+        // Announcements for some users or a group, or scheduled for later, must not reach a shared channel now.
+        if (null === $announcement
+            || !$course instanceof Course
+            || null !== $event->getGroup()
+            || $event->isScheduled()
+            || ['everyone'] !== $event->getRecipients()
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ANNOUNCEMENTS)
+        ) {
+            return;
+        }
+
+        $plugin = SlackPlugin::create();
+        $message = SlackMessageBuilder::build(
+            sprintf($plugin->get_lang('NewAnnouncement'), $this->courseLabel($course, $event->getSession())),
+            $announcement->getTitle(),
+            SlackLinks::announcements($course, $event->getSession()),
+            $plugin->get_lang('Open'),
+            (string) $announcement->getContent(),
+        );
+
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+    }
+
+    public function onAssignmentCreated(AssignmentCreatedEvent $event): void
+    {
+        $assignment = $event->getAssignment();
+        $course = $event->getCourse();
+        if (null === $assignment
+            || !$course instanceof Course
+            || null !== $event->getGroup()
+            || true !== $assignment->getFirstResourceLink()?->isPublished()
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ASSIGNMENTS)
+        ) {
+            return;
+        }
+
+        $plugin = SlackPlugin::create();
+        $deadline = $assignment->getAssignment()?->getExpiresOn() ?? $assignment->getAssignment()?->getEndsOn();
+        $message = SlackMessageBuilder::build(
+            sprintf($plugin->get_lang('NewAssignment'), $this->courseLabel($course, $event->getSession())),
+            $assignment->getTitle(),
+            SlackLinks::assignment((int) $assignment->getIid(), $course, $event->getSession()),
+            $plugin->get_lang('Open'),
+            (string) $assignment->getDescription(),
+            null !== $deadline
+                ? sprintf($plugin->get_lang('DueOn'), $plugin->formatDate($deadline))
+                : $plugin->get_lang('NoDeadline'),
+        );
+
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+    }
+
+    public function onForumPostPublished(ForumPostPublishedEvent $event): void
+    {
+        $post = $event->getPost();
+        $course = $event->getCourse();
+        $forum = $post?->getForum();
+        $thread = $post?->getThread();
+        if (null === $post
+            || null === $forum
+            || null === $thread
+            || !$course instanceof Course
+            || null !== $event->getGroup()
+            || true !== $forum->getFirstResourceLink()?->isPublished()
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_FORUM_POSTS)
+        ) {
+            return;
+        }
+
+        $plugin = SlackPlugin::create();
+        $message = SlackMessageBuilder::build(
+            sprintf(
+                $plugin->get_lang($event->isNewThread() ? 'NewForumThread' : 'NewForumReply'),
+                $this->courseLabel($course, $event->getSession())
+            ),
+            $thread->getTitle(),
+            SlackLinks::forumThread((int) $forum->getIid(), (int) $thread->getIid(), $course, $event->getSession()),
+            $plugin->get_lang('Open'),
+            (string) $post->getPostText(),
+            sprintf($plugin->get_lang('PostedBy'), $post->getUser()->getFullName()),
+        );
+
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+    }
+
+    public function onGradebookResultsSaved(GradebookResultsSavedEvent $event): void
+    {
+        $evaluation = $event->getEvaluation();
+        $course = $event->getCourse();
+        $plugin = SlackPlugin::create();
+        // Scores are personal: only ever a direct message, and only once learners can see the evaluation.
+        if (null === $evaluation
+            || !$course instanceof Course
+            || 1 !== (int) $evaluation->getVisible()
+            || !$plugin->isEnabled()
+            || !$plugin->isTrue(SlackPlugin::SETTING_NOTIFY_GRADES)
+            || !$plugin->canSendDirectMessages()
+        ) {
+            return;
+        }
+
+        $heading = sprintf($plugin->get_lang('NewGrade'), $this->courseLabel($course, $event->getSession()));
+        $url = SlackLinks::course($course, $event->getSession());
+        foreach ($event->getResults() as $result) {
+            if (!$result instanceof GradebookResult || null === $result->getScore()) {
+                continue;
+            }
+
+            $user = $result->getUser();
+            if (!$user->isActive()) {
+                continue;
+            }
+
+            $score = api_number_format((string) $result->getScore(), 2).' / '.api_number_format((string) $evaluation->getMax(), 2);
+            $message = SlackMessageBuilder::build(
+                $heading,
+                sprintf($plugin->get_lang('GradeDetails'), (string) $evaluation->getTitle(), $score),
+                $url,
+                $plugin->get_lang('OpenCourse'),
+            );
+            $email = $user->getEmail();
+
+            $this->enqueue(static fn (SlackClient $client) => $client->postToUserByEmail($email, $message));
+        }
+    }
+
+    /**
+     * Sends everything queued. Runs after the response was sent; a no-op when the queue is empty.
+     */
+    public function flush(): void
+    {
+        if ([] === $this->queue) {
+            return;
+        }
+
+        $queue = $this->queue;
+        $this->queue = [];
+        $client = $this->getClient();
+
+        foreach ($queue as $send) {
+            $send($client);
+        }
+    }
+
+    private function enqueue(Closure $send): void
+    {
+        $this->queue[] = $send;
+
+        // Legacy pages never fire kernel.terminate: send at the end of the script instead.
+        if (!$this->shutdownRegistered) {
+            $this->shutdownRegistered = true;
+            register_shutdown_function([$this, 'flush']);
+        }
+    }
+
+    private function isChannelEventEnabled(string $setting): bool
+    {
+        $plugin = SlackPlugin::create();
+
+        return $plugin->isEnabled() && $plugin->isTrue($setting) && $plugin->canPostToChannel();
+    }
+
+    private function courseLabel(Course $course, ?Session $session): string
+    {
+        return null === $session ? $course->getTitle() : $course->getTitle().' ('.$session->getTitle().')';
+    }
+
+    private function getClient(): SlackClient
+    {
+        return $this->client ??= SlackPlugin::create()->createClient($this->httpClient, $this->logger);
+    }
+}
