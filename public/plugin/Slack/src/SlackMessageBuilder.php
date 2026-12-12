@@ -102,7 +102,8 @@ class SlackMessageBuilder
 
     private static function escapeUrl(string $url): string
     {
-        return str_replace(['<', '>', '|', ' '], ['%3C', '%3E', '%7C', '%20'], $url);
+        // Slack treats & as the start of an entity inside <url|label>, the same as < and >.
+        return str_replace(['&', '<', '>', '|', ' '], ['&amp;', '%3C', '%3E', '%7C', '%20'], $url);
     }
 
     private static function excerpt(string $html): string

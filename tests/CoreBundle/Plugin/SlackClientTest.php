@@ -130,6 +130,7 @@ final class SlackClientTest extends TestCase
         foreach ($this->logged as $message) {
             self::assertStringNotContainsString('xoxb-secret', $message);
             self::assertStringNotContainsString('fake', $message);
+            self::assertStringNotContainsString('invalid_token', $message);
         }
     }
 
@@ -150,6 +151,29 @@ final class SlackClientTest extends TestCase
         self::assertSame(1, $http->getRequestsCount());
     }
 
+    public function testWebhookMustBeAnIncomingHookAndIsNotRedirected(): void
+    {
+        $options = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $requestOptions) use (&$options): MockResponse {
+            $options = $requestOptions;
+
+            return new MockResponse('ok');
+        });
+
+        // slack.com is the Web API, not an incoming webhook. A token is never sent on this path,
+        // but the message must not go to an arbitrary Slack URL either.
+        $apiHost = new SlackClient($http, $this->logger(), 'https://slack.com/api/chat.postMessage', '', '');
+        self::assertFalse($apiHost->postToChannel(['text' => 'x']));
+
+        $confused = new SlackClient($http, $this->logger(), 'https://127.0.0.1@hooks.slack.com/services/T/B/x', '', '');
+        self::assertFalse($confused->postToChannel(['text' => 'x']));
+        self::assertSame(0, $http->getRequestsCount());
+
+        $client = new SlackClient($http, $this->logger(), self::WEBHOOK, '', '');
+        self::assertTrue($client->postToChannel(['text' => 'Hello']));
+        self::assertSame(0, $options['max_redirects'] ?? null);
+    }
+
     public function testMessageBuilderNeutralisesChamiloContent(): void
     {
         $message = SlackMessageBuilder::build(
@@ -164,7 +188,7 @@ final class SlackClientTest extends TestCase
         $section = $message['blocks'][0]['text']['text'];
         // No Slack control sequence (<!channel>, <@user>, <url|label>) survives from user content.
         self::assertSame(
-            "*New announcement in R&amp;D &lt;course&gt;*\n<https://lms.example/resources/announcement/5/?cid=1&sid=0|Read &lt;!channel&gt; &amp; &lt;https://evil.example¦this&gt;>",
+            "*New announcement in R&amp;D &lt;course&gt;*\n<https://lms.example/resources/announcement/5/?cid=1&amp;sid=0|Read &lt;!channel&gt; &amp; &lt;https://evil.example¦this&gt;>",
             $section
         );
         self::assertSame('plain_text', $message['blocks'][1]['text']['type']);

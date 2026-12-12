@@ -24,6 +24,8 @@ class SlackClient
     private const TIMEOUT = 3.0;
     private const MAX_DURATION = 5.0;
     private const ALLOWED_HOSTS = ['slack.com', 'hooks.slack.com', 'slack-gov.com', 'hooks.slack-gov.com'];
+    // Incoming webhooks only live on these hosts, under /services/. The API hosts above are not webhooks.
+    private const WEBHOOK_HOSTS = ['hooks.slack.com', 'hooks.slack-gov.com'];
 
     /**
      * @var array<string, string|null> e-mail => DM channel ID (null when the user is not in Slack)
@@ -55,7 +57,7 @@ class SlackClient
             return false;
         }
 
-        if (!$this->isAllowedEndpoint($this->webhookUrl)) {
+        if (!$this->isAllowedEndpoint($this->webhookUrl, true)) {
             $this->logger->warning('Slack: the webhook URL is not a Slack URL; message not sent.');
 
             return false;
@@ -66,12 +68,14 @@ class SlackClient
                 'json' => $message,
                 'timeout' => self::TIMEOUT,
                 'max_duration' => self::MAX_DURATION,
+                // A redirect would send the message (and, for the API, the bot token) to another host.
+                'max_redirects' => 0,
             ]);
             $status = $response->getStatusCode();
             if (200 !== $status) {
-                $this->logger->warning('Slack: webhook returned HTTP {status}: {error}', [
+                // The body can echo the request, and the webhook URL itself is a secret. Keep both out of the log.
+                $this->logger->warning('Slack: webhook returned HTTP {status}.', [
                     'status' => $status,
-                    'error' => substr($response->getContent(false), 0, 100),
                 ]);
 
                 return false;
@@ -142,6 +146,7 @@ class SlackClient
             'auth_bearer' => $this->botToken,
             'timeout' => self::TIMEOUT,
             'max_duration' => self::MAX_DURATION,
+            'max_redirects' => 0,
         ];
         if ('GET' === $httpMethod) {
             $options['query'] = $arguments;
@@ -179,13 +184,39 @@ class SlackClient
         return $data;
     }
 
-    private function isAllowedEndpoint(string $url): bool
+    /**
+     * @param bool $webhook Incoming webhooks are only https://hooks.slack.com/services/... (or GovSlack)
+     */
+    private function isAllowedEndpoint(string $url, bool $webhook = false): bool
     {
         if ($this->allowCustomEndpoints) {
-            return \in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true);
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            $host = (string) parse_url($url, PHP_URL_HOST);
+
+            return \in_array($scheme, ['http', 'https'], true) && '' !== $host;
         }
 
-        return 'https' === parse_url($url, PHP_URL_SCHEME)
-            && \in_array(strtolower((string) parse_url($url, PHP_URL_HOST)), self::ALLOWED_HOSTS, true);
+        // @, backslash and control characters are where parse_url and HTTP clients disagree.
+        if (1 === preg_match('/[\x00-\x20\\\\@]/', $url)) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+        if (!\is_array($parts)) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ('https' !== $scheme || '' === $host || str_contains($host, '%') || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+
+        if ($webhook) {
+            return \in_array($host, self::WEBHOOK_HOSTS, true)
+                && str_starts_with((string) ($parts['path'] ?? ''), '/services/');
+        }
+
+        return \in_array($host, self::ALLOWED_HOSTS, true);
     }
 }
