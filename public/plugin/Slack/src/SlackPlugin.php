@@ -124,6 +124,35 @@ class SlackPlugin extends Plugin
         return false === $value || $value < 1 || $value > 365 ? $default : $value;
     }
 
+    public function getSettingsForm(): FormValidator
+    {
+        $form = parent::getSettingsForm();
+        // The shared plugin form does not call protect(), so validate() would accept a cross-site POST.
+        $form->protect();
+
+        // The webhook URL and the bot token are secrets. Show an empty password field and keep
+        // the stored value when the administrator leaves it blank.
+        foreach ([self::SETTING_WEBHOOK_URL, self::SETTING_BOT_TOKEN] as $name) {
+            $current = trim((string) $this->get($name));
+            $form->setDefaults([$name => '']);
+            $element = $form->getElement($name);
+            $element->setValue('');
+            $element->setAttribute('type', 'password');
+            $element->setAttribute('autocomplete', 'new-password');
+            $element->setAttribute('value', '');
+            if ('' !== $current) {
+                $element->setAttribute('placeholder', $this->get_lang('SecretKept'));
+                $form->applyFilter($name, static function (mixed $value) use ($current): string {
+                    $value = trim((string) $value);
+
+                    return '' === $value ? $current : $value;
+                });
+            }
+        }
+
+        return $form;
+    }
+
     public function createClient(HttpClientInterface $httpClient, LoggerInterface $logger): SlackClient
     {
         return new SlackClient(

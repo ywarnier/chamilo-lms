@@ -11,6 +11,7 @@ $strings['webhook_url'] = 'URL du webhook entrant';
 $strings['webhook_url_help'] = 'Publie les notifications de cours dans le canal choisi à la création du webhook. Utilisée seulement si aucun jeton de bot et canal ne sont définis. À garder secrète.';
 $strings['bot_token'] = 'Jeton du bot';
 $strings['bot_token_help'] = 'Bot User OAuth Token (xoxb-...) avec les permissions chat:write, im:write, users:read et users:read.email. Nécessaire pour les messages privés. À garder secret.';
+$strings['SecretKept'] = 'Un secret est déjà enregistré. Laissez vide pour le conserver.';
 $strings['channel'] = 'Canal';
 $strings['channel_help'] = 'Identifiant du canal (ex. C0123456789) pour les notifications de cours avec le jeton du bot. Invitez d\'abord l\'application dans le canal.';
 $strings['notify_announcements'] = 'Annonces de cours';
