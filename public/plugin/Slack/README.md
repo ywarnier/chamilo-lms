@@ -13,7 +13,7 @@ Slack's free plan: one custom app, an incoming webhook and/or a bot token, and t
 | New forum thread or reply | Channel | Visible to the whole course (no moderation pending, or once approved), forum published, not in a group |
 | Grade saved on a Gradebook evaluation | Direct message to the learner | Evaluation visible; needs the bot token |
 | Assignment deadline reminder | Channel | `slack:send-reminders`, N days before the deadline |
-| Unfinished course reminder | Direct message to the learner | `slack:send-reminders`, learning paths below 100% and no course access for N days |
+| Unfinished course reminder | Direct message to the learner | `slack:send-reminders`, direct course subscription or a course inside a running session, learning paths below 100% and no access in that context for N days |
 
 Content that only some people may see never goes to the channel, and grades never go anywhere but to
 the learner. That includes group and per-learner assignments, group forum posts, and anything in a

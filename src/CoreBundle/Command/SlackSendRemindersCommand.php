@@ -10,15 +10,21 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpView;
+use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
 use Chamilo\PluginBundle\Slack\SlackLinks;
 use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
-use Doctrine\DBAL\ArrayParameterType;
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query\Expr\Join;
 use Psr\Log\LoggerInterface;
 use SlackPlugin;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -45,8 +51,18 @@ class SlackSendRemindersCommand extends Command
     // Stay under the users.lookupByEmail Tier 3 limit (50+ calls per minute).
     private const DIRECT_MESSAGE_DELAY_MICROSECONDS = 1_250_000;
 
+    /**
+     * Closed and hidden courses are not visible to learners, so they are not reminded.
+     *
+     * @var list<int>
+     */
+    private const array LEARNER_COURSE_VISIBILITIES = [
+        Course::REGISTERED,
+        Course::OPEN_PLATFORM,
+        Course::OPEN_WORLD,
+    ];
+
     public function __construct(
-        private readonly Connection $connection,
         private readonly EntityManagerInterface $entityManager,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly HttpClientInterface $httpClient,
@@ -107,55 +123,18 @@ class SlackSendRemindersCommand extends Command
     {
         $days = $plugin->getDays(SlackPlugin::SETTING_DEADLINE_DAYS, SlackPlugin::DEFAULT_DEADLINE_DAYS);
         $from = $now->modify('+'.$days.' days');
-
-        // Same audience as the live notification: the whole course, not a group, a class,
-        // one learner, or a closed/hidden course.
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT p.iid, p.title, rl.c_id, rl.session_id, COALESCE(a.expires_on, a.ends_on) AS deadline
-            FROM c_student_publication p
-            INNER JOIN c_student_publication_assignment a ON a.publication_id = p.iid
-            INNER JOIN resource_link rl ON rl.resource_node_id = p.resource_node_id
-            INNER JOIN course c ON c.id = rl.c_id
-            INNER JOIN access_url_rel_course au ON au.c_id = c.id AND au.access_url_id = :url
-            WHERE p.filetype = :folder
-                AND p.parent_id IS NULL
-                AND p.group_category_work_id = 0
-                AND rl.visibility = :published
-                AND rl.deleted_at IS NULL
-                AND rl.group_id IS NULL
-                AND rl.user_id IS NULL
-                AND rl.usergroup_id IS NULL
-                AND c.deleted_at IS NULL
-                AND c.visibility IN (:visibilities)
-                AND NOT EXISTS (
-                    SELECT 1 FROM c_student_publication_rel_user ru WHERE ru.work_id = p.iid
-                )
-                AND COALESCE(a.expires_on, a.ends_on) >= :from
-                AND COALESCE(a.expires_on, a.ends_on) < :to
-            ORDER BY deadline',
-            [
-                'url' => $urlId,
-                'folder' => 'folder',
-                'published' => ResourceLink::VISIBILITY_PUBLISHED,
-                'visibilities' => [Course::REGISTERED, Course::OPEN_PLATFORM, Course::OPEN_WORLD],
-                'from' => $from->format('Y-m-d H:i:s'),
-                'to' => $from->modify('+1 day')->format('Y-m-d H:i:s'),
-            ],
-            [
-                'visibilities' => ArrayParameterType::INTEGER,
-            ]
-        );
+        $rows = $this->deadlineReminderRows($from, $from->modify('+1 day'), $urlId);
 
         $client = $plugin->createClient($this->httpClient, $this->logger);
         $sent = 0;
         foreach ($rows as $row) {
-            $course = $this->entityManager->find(Course::class, (int) $row['c_id']);
+            $course = $this->entityManager->find(Course::class, $row['courseId']);
             if (!$course instanceof Course) {
                 continue;
             }
-            $session = null !== $row['session_id'] ? $this->entityManager->find(Session::class, (int) $row['session_id']) : null;
+            $session = $row['sessionId'] > 0 ? $this->entityManager->find(Session::class, $row['sessionId']) : null;
 
-            $output->writeln(\sprintf('Deadline: assignment #%d in course #%d', (int) $row['iid'], (int) $course->getId()), OutputInterface::VERBOSITY_VERBOSE);
+            $output->writeln(\sprintf('Deadline: assignment #%d in course #%d', $row['iid'], (int) $course->getId()), OutputInterface::VERBOSITY_VERBOSE);
             if ($dryRun) {
                 $sent++;
 
@@ -164,11 +143,11 @@ class SlackSendRemindersCommand extends Command
 
             $message = SlackMessageBuilder::build(
                 \sprintf($plugin->get_lang('DeadlineReminder'), $this->courseLabel($course, $session)),
-                (string) $row['title'],
-                SlackLinks::assignment((int) $row['iid'], $course, $session),
+                $row['title'],
+                SlackLinks::assignment($row['iid'], $course, $session),
                 $plugin->get_lang('Open'),
                 '',
-                \sprintf($plugin->get_lang('DueOn'), $plugin->formatDate((string) $row['deadline'])),
+                \sprintf($plugin->get_lang('DueOn'), $plugin->formatDate($row['deadline'])),
             );
             if ($client->postToChannel($message)) {
                 $sent++;
@@ -178,55 +157,18 @@ class SlackSendRemindersCommand extends Command
         return $sent;
     }
 
+    /**
+     * Direct course subscriptions and session-course subscriptions are separate contexts, and a
+     * learner in both receives one reminder for each. --limit counts both.
+     */
     private function sendUnfinishedCourseReminders(SlackPlugin $plugin, DateTimeImmutable $now, int $urlId, int $limit, bool $dryRun, OutputInterface $output): int
     {
         $days = $plugin->getDays(SlackPlugin::SETTING_INACTIVITY_DAYS, SlackPlugin::DEFAULT_INACTIVITY_DAYS);
         $to = $now->modify('-'.$days.' days');
-
-        // Progress is the average over the course's published learning paths (a missing view counts as 0).
-        // Last activity is the last course access, or the subscription date for learners who never came.
-        $rows = $this->connection->fetchAllAssociative(
-            'SELECT cru.user_id, cru.c_id, AVG(COALESCE(v.progress, 0)) AS progress
-            FROM course_rel_user cru
-            INNER JOIN user u ON u.id = cru.user_id AND u.active = 1
-            INNER JOIN course c ON c.id = cru.c_id AND c.deleted_at IS NULL AND c.visibility IN (:visibilities)
-            INNER JOIN access_url_rel_course au ON au.c_id = c.id AND au.access_url_id = :url
-            INNER JOIN resource_link rl ON rl.c_id = cru.c_id
-                AND rl.session_id IS NULL
-                AND rl.group_id IS NULL
-                AND rl.user_id IS NULL
-                AND rl.usergroup_id IS NULL
-                AND rl.visibility = :published
-                AND rl.deleted_at IS NULL
-            INNER JOIN c_lp lp ON lp.resource_node_id = rl.resource_node_id
-            LEFT JOIN c_lp_view v ON v.lp_id = lp.iid
-                AND v.user_id = cru.user_id
-                AND v.c_id = cru.c_id
-                AND v.session_id IS NULL
-            WHERE cru.status = :student
-                AND cru.relation_type = 0
-                AND COALESCE(
-                    (SELECT MAX(t.login_course_date) FROM track_e_course_access t WHERE t.user_id = cru.user_id AND t.c_id = cru.c_id),
-                    cru.subscription_date
-                ) >= :from
-                AND COALESCE(
-                    (SELECT MAX(t.login_course_date) FROM track_e_course_access t WHERE t.user_id = cru.user_id AND t.c_id = cru.c_id),
-                    cru.subscription_date
-                ) < :to
-            GROUP BY cru.user_id, cru.c_id
-            HAVING AVG(COALESCE(v.progress, 0)) < 100
-            ORDER BY cru.c_id, cru.user_id',
-            [
-                'url' => $urlId,
-                'published' => ResourceLink::VISIBILITY_PUBLISHED,
-                'visibilities' => [Course::REGISTERED, Course::OPEN_PLATFORM, Course::OPEN_WORLD],
-                'student' => CourseRelUser::STUDENT,
-                'from' => $to->modify('-1 day')->format('Y-m-d H:i:s'),
-                'to' => $to->format('Y-m-d H:i:s'),
-            ],
-            [
-                'visibilities' => ArrayParameterType::INTEGER,
-            ]
+        $from = $to->modify('-1 day');
+        $rows = array_merge(
+            $this->unfinishedDirectCourseRows($urlId, $from, $to),
+            $this->unfinishedSessionCourseRows($urlId, $from, $to, $now),
         );
 
         $client = $plugin->createClient($this->httpClient, $this->logger);
@@ -238,13 +180,25 @@ class SlackSendRemindersCommand extends Command
                 break;
             }
 
-            $user = $this->entityManager->find(User::class, (int) $row['user_id']);
-            $course = $this->entityManager->find(Course::class, (int) $row['c_id']);
+            $user = $this->entityManager->find(User::class, $row['userId']);
+            $course = $this->entityManager->find(Course::class, $row['courseId']);
             if (!$user instanceof User || !$course instanceof Course) {
                 continue;
             }
+            $session = null;
+            if ($row['sessionId'] > 0) {
+                $session = $this->entityManager->find(Session::class, $row['sessionId']);
+                if (!$session instanceof Session) {
+                    continue;
+                }
+            }
 
-            $output->writeln(\sprintf('Unfinished: user #%d in course #%d', (int) $user->getId(), (int) $course->getId()), OutputInterface::VERBOSITY_VERBOSE);
+            $output->writeln(\sprintf(
+                'Unfinished: user #%d in course #%d%s',
+                (int) $user->getId(),
+                (int) $course->getId(),
+                $session instanceof Session ? ' session #'.(int) $session->getId() : ''
+            ), OutputInterface::VERBOSITY_VERBOSE);
             if ($dryRun) {
                 $sent++;
 
@@ -252,11 +206,11 @@ class SlackSendRemindersCommand extends Command
             }
 
             $message = SlackMessageBuilder::build(
-                \sprintf($plugin->get_lang('UnfinishedCourseReminder'), $course->getTitle()),
+                \sprintf($plugin->get_lang('UnfinishedCourseReminder'), $this->courseLabel($course, $session)),
                 $course->getTitle(),
-                SlackLinks::course($course),
+                SlackLinks::course($course, $session),
                 $plugin->get_lang('OpenCourse'),
-                \sprintf($plugin->get_lang('UnfinishedCourseDetails'), (string) (int) round((float) $row['progress'])),
+                \sprintf($plugin->get_lang('UnfinishedCourseDetails'), (string) (int) round($row['progress'])),
             );
             if ($client->postToUserByEmail($user->getEmail(), $message)) {
                 $sent++;
@@ -265,6 +219,304 @@ class SlackSendRemindersCommand extends Command
         }
 
         return $sent;
+    }
+
+    /**
+     * Assignments published to the whole course whose deadline falls in [$from, $to).
+     *
+     * @return list<array{iid: int, title: string, courseId: int, sessionId: int, deadline: DateTimeInterface|string}>
+     */
+    private function deadlineReminderRows(DateTimeImmutable $from, DateTimeImmutable $to, int $urlId): array
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $assignedToUsers = $this->entityManager->createQueryBuilder()
+            ->select('1')
+            ->from(CStudentPublicationRelUser::class, 'relUser')
+            ->where('relUser.publication = publication')
+            ->getDQL()
+        ;
+
+        $qb->select('publication.iid AS iid')
+            ->addSelect('publication.title AS title')
+            ->addSelect('course.id AS courseId')
+            ->addSelect('IDENTITY(link.session) AS sessionId')
+            ->addSelect('COALESCE(assignment.expiresOn, assignment.endsOn) AS deadline')
+            ->from(CStudentPublication::class, 'publication')
+            ->innerJoin('publication.assignment', 'assignment')
+            ->innerJoin('publication.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'link')
+            ->innerJoin('link.course', 'course')
+            ->innerJoin('course.urls', 'courseUrl')
+            ->andWhere('publication.filetype = :folder')
+            ->andWhere('publication.publicationParent IS NULL')
+            ->andWhere('publication.groupCategoryWorkId = 0')
+            ->andWhere('link.visibility = :published')
+            ->andWhere('link.deletedAt IS NULL')
+            ->andWhere('link.group IS NULL')
+            ->andWhere('link.user IS NULL')
+            ->andWhere('link.userGroup IS NULL')
+            ->andWhere('course.deletedAt IS NULL')
+            ->andWhere($qb->expr()->in('course.visibility', ':visibilities'))
+            ->andWhere('IDENTITY(courseUrl.url) = :urlId')
+            ->andWhere($qb->expr()->not($qb->expr()->exists($assignedToUsers)))
+            ->andWhere('COALESCE(assignment.expiresOn, assignment.endsOn) >= :from')
+            ->andWhere('COALESCE(assignment.expiresOn, assignment.endsOn) < :to')
+            ->setParameter('folder', 'folder')
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->setParameter('visibilities', self::LEARNER_COURSE_VISIBILITIES)
+            ->setParameter('urlId', $urlId)
+            ->setParameter('from', $from)
+            ->setParameter('to', $to)
+        ;
+
+        $rows = [];
+        foreach ($qb->getQuery()->getScalarResult() as $row) {
+            $deadline = $row['deadline'];
+            $rows[] = [
+                'iid' => (int) $row['iid'],
+                'title' => (string) $row['title'],
+                'courseId' => (int) $row['courseId'],
+                'sessionId' => (int) ($row['sessionId'] ?? 0),
+                'deadline' => $deadline instanceof DateTimeInterface ? $deadline : (string) $deadline,
+            ];
+        }
+
+        // DQL cannot ORDER BY COALESCE. The window is one day, so sorting here keeps the same order.
+        usort($rows, static function (array $left, array $right): int {
+            $leftAt = $left['deadline'] instanceof DateTimeInterface ? $left['deadline']->getTimestamp() : strtotime((string) $left['deadline']);
+            $rightAt = $right['deadline'] instanceof DateTimeInterface ? $right['deadline']->getTimestamp() : strtotime((string) $right['deadline']);
+
+            return $leftAt <=> $rightAt;
+        });
+
+        return $rows;
+    }
+
+    /**
+     * Learners subscribed to the course itself. Progress is the average of the course's published
+     * learning paths (a missing view counts as 0). Last activity is the last course access, or the
+     * subscription date when the learner never came.
+     *
+     * @return list<array{userId: int, courseId: int, sessionId: int, progress: float}>
+     */
+    private function unfinishedDirectCourseRows(int $urlId, DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('learner.id AS userId')
+            ->addSelect('course.id AS courseId')
+            ->addSelect('subscription.subscriptionDate AS subscribedAt')
+            ->addSelect('AVG(COALESCE(view.progress, 0)) AS progress')
+            ->from(CourseRelUser::class, 'subscription')
+            ->innerJoin('subscription.user', 'learner')
+            ->innerJoin('subscription.course', 'course')
+            ->innerJoin('course.urls', 'courseUrl')
+            ->innerJoin(ResourceLink::class, 'link', Join::ON, $this->publishedLpLinkCondition('link.session IS NULL'))
+            ->innerJoin(CLp::class, 'lp', Join::ON, 'lp.resourceNode = link.resourceNode')
+            ->leftJoin(
+                CLpView::class,
+                'view',
+                Join::ON,
+                'view.lp = lp AND view.user = learner AND view.course = course AND view.session IS NULL'
+            )
+            ->andWhere('learner.active = :active')
+            ->andWhere('course.deletedAt IS NULL')
+            ->andWhere($qb->expr()->in('course.visibility', ':visibilities'))
+            ->andWhere('IDENTITY(courseUrl.url) = :urlId')
+            ->andWhere('subscription.status = :student')
+            // Plain subscription. HR-manager links use another relation type and are not learners here.
+            ->andWhere('subscription.relationType = 0')
+            ->groupBy('learner.id')
+            ->addGroupBy('course.id')
+            ->addGroupBy('subscription.subscriptionDate')
+            ->having('AVG(COALESCE(view.progress, 0)) < 100')
+            ->orderBy('course.id', 'ASC')
+            ->addOrderBy('learner.id', 'ASC')
+            ->setParameter('active', User::ACTIVE)
+            ->setParameter('visibilities', self::LEARNER_COURSE_VISIBILITIES)
+            ->setParameter('urlId', $urlId)
+            ->setParameter('student', CourseRelUser::STUDENT)
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+        ;
+
+        return $this->rowsActiveInWindow($qb->getQuery()->getScalarResult(), false, $from, $to);
+    }
+
+    /**
+     * Learners following a course inside a session that is running now. The session sees base-course
+     * learning paths and its own. Progress is read from the view stored for that session. Last
+     * activity is the last access in that session, then the course subscription date, then the
+     * session access start.
+     *
+     * @return list<array{userId: int, courseId: int, sessionId: int, progress: float}>
+     */
+    private function unfinishedSessionCourseRows(
+        int $urlId,
+        DateTimeImmutable $from,
+        DateTimeImmutable $to,
+        DateTimeImmutable $now,
+    ): array {
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('learner.id AS userId')
+            ->addSelect('course.id AS courseId')
+            ->addSelect('session.id AS sessionId')
+            ->addSelect('subscription.subscriptionDate AS subscribedAt')
+            ->addSelect('session.accessStartDate AS accessStart')
+            ->addSelect('AVG(COALESCE(view.progress, 0)) AS progress')
+            ->from(SessionRelCourseRelUser::class, 'subscription')
+            ->innerJoin('subscription.user', 'learner')
+            ->innerJoin('subscription.course', 'course')
+            ->innerJoin('subscription.session', 'session')
+            ->innerJoin('course.urls', 'courseUrl')
+            ->innerJoin(
+                ResourceLink::class,
+                'link',
+                Join::ON,
+                $this->publishedLpLinkCondition('link.session IS NULL OR link.session = subscription.session')
+            )
+            ->innerJoin(CLp::class, 'lp', Join::ON, 'lp.resourceNode = link.resourceNode')
+            ->leftJoin(
+                CLpView::class,
+                'view',
+                Join::ON,
+                'view.lp = lp AND view.user = learner AND view.course = course AND view.session = subscription.session'
+            )
+            ->andWhere('learner.active = :active')
+            ->andWhere('course.deletedAt IS NULL')
+            ->andWhere($qb->expr()->in('course.visibility', ':visibilities'))
+            ->andWhere('IDENTITY(courseUrl.url) = :urlId')
+            ->andWhere('subscription.status = :student')
+            // Session::isCurrentlyAccessible(): a missing access date is not a limit.
+            ->andWhere('(session.accessStartDate IS NULL OR session.accessStartDate <= :now)')
+            ->andWhere('(session.accessEndDate IS NULL OR session.accessEndDate >= :now)')
+            ->groupBy('learner.id')
+            ->addGroupBy('course.id')
+            ->addGroupBy('session.id')
+            ->addGroupBy('subscription.subscriptionDate')
+            ->addGroupBy('session.accessStartDate')
+            ->having('AVG(COALESCE(view.progress, 0)) < 100')
+            ->orderBy('session.id', 'ASC')
+            ->addOrderBy('course.id', 'ASC')
+            ->addOrderBy('learner.id', 'ASC')
+            ->setParameter('active', User::ACTIVE)
+            ->setParameter('visibilities', self::LEARNER_COURSE_VISIBILITIES)
+            ->setParameter('urlId', $urlId)
+            ->setParameter('student', Session::STUDENT)
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->setParameter('now', $now)
+        ;
+
+        return $this->rowsActiveInWindow($qb->getQuery()->getScalarResult(), true, $from, $to);
+    }
+
+    /**
+     * Published learning paths of the course already in scope: not deleted, and not limited to a
+     * group, a class, or one learner. $sessionCondition chooses the base course, the session, or both.
+     */
+    private function publishedLpLinkCondition(string $sessionCondition): string
+    {
+        return 'link.course = course'
+            .' AND ('.$sessionCondition.')'
+            .' AND link.group IS NULL'
+            .' AND link.user IS NULL'
+            .' AND link.userGroup IS NULL'
+            .' AND link.visibility = :published'
+            .' AND link.deletedAt IS NULL';
+    }
+
+    /**
+     * DQL cannot COALESCE a subquery, so the one-day window is applied here. Last activity is the
+     * latest course access, then the subscription date. A session with no subscription date uses
+     * the session access start. A direct subscription counts access in any session, as before.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array{userId: int, courseId: int, sessionId: int, progress: float}>
+     */
+    private function rowsActiveInWindow(array $rows, bool $inSession, DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        if ([] === $rows) {
+            return [];
+        }
+
+        $userIds = [];
+        foreach ($rows as $row) {
+            $userIds[(int) $row['userId']] = (int) $row['userId'];
+        }
+        $access = $this->latestCourseAccess(array_values($userIds), $inSession);
+        $fromWall = $from->format('Y-m-d H:i:s');
+        $toWall = $to->format('Y-m-d H:i:s');
+        $kept = [];
+        foreach ($rows as $row) {
+            $userId = (int) $row['userId'];
+            $courseId = (int) $row['courseId'];
+            $sessionId = $inSession ? (int) ($row['sessionId'] ?? 0) : 0;
+            $key = $userId.':'.$courseId.($inSession ? ':'.$sessionId : '');
+            $activity = $this->wallClock($access[$key] ?? null)
+                ?? $this->wallClock($row['subscribedAt'] ?? null)
+                ?? ($inSession ? $this->wallClock($row['accessStart'] ?? null) : null);
+            if (null === $activity || $activity < $fromWall || $activity >= $toWall) {
+                continue;
+            }
+            $kept[] = [
+                'userId' => $userId,
+                'courseId' => $courseId,
+                'sessionId' => $sessionId,
+                'progress' => (float) ($row['progress'] ?? 0),
+            ];
+        }
+
+        return $kept;
+    }
+
+    /**
+     * @param list<int> $userIds
+     *
+     * @return array<string, mixed>
+     */
+    private function latestCourseAccess(array $userIds, bool $bySession): array
+    {
+        if ([] === $userIds) {
+            return [];
+        }
+
+        $qb = $this->entityManager->createQueryBuilder();
+        $qb->select('IDENTITY(track.user) AS userId')
+            ->addSelect('track.cId AS courseId')
+            ->addSelect('MAX(track.loginCourseDate) AS lastAccess')
+            ->from(TrackECourseAccess::class, 'track')
+            ->andWhere($qb->expr()->in('IDENTITY(track.user)', ':users'))
+            ->groupBy('track.user')
+            ->addGroupBy('track.cId')
+            ->setParameter('users', $userIds)
+        ;
+        if ($bySession) {
+            $qb->addSelect('track.sessionId AS sessionId')
+                ->addGroupBy('track.sessionId')
+            ;
+        }
+
+        $access = [];
+        foreach ($qb->getQuery()->getScalarResult() as $row) {
+            $key = $row['userId'].':'.$row['courseId'];
+            if ($bySession) {
+                $key .= ':'.$row['sessionId'];
+            }
+            $access[$key] = $row['lastAccess'];
+        }
+
+        return $access;
+    }
+
+    private function wallClock(mixed $value): ?string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return $value->format('Y-m-d H:i:s');
+        }
+        if (\is_string($value) && '' !== $value) {
+            return $value;
+        }
+
+        return null;
     }
 
     private function courseLabel(Course $course, ?Session $session): string
