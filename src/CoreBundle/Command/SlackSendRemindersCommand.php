@@ -23,6 +23,8 @@ use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Psr\Log\LoggerInterface;
@@ -224,7 +226,7 @@ class SlackSendRemindersCommand extends Command
     /**
      * Assignments published to the whole course whose deadline falls in [$from, $to).
      *
-     * @return list<array{iid: int, title: string, courseId: int, sessionId: int, deadline: DateTimeInterface|string}>
+     * @return list<array{iid: int, title: string, courseId: int, sessionId: int, deadline: DateTimeInterface}>
      */
     private function deadlineReminderRows(DateTimeImmutable $from, DateTimeImmutable $to, int $urlId): array
     {
@@ -240,7 +242,9 @@ class SlackSendRemindersCommand extends Command
             ->addSelect('publication.title AS title')
             ->addSelect('course.id AS courseId')
             ->addSelect('IDENTITY(link.session) AS sessionId')
-            ->addSelect('COALESCE(assignment.expiresOn, assignment.endsOn) AS deadline')
+            ->addSelect('assignment.expiresOn AS expiresOn')
+            ->addSelect('assignment.endsOn AS endsOn')
+            ->addSelect('COALESCE(assignment.expiresOn, assignment.endsOn) AS HIDDEN deadlineSort')
             ->from(CStudentPublication::class, 'publication')
             ->innerJoin('publication.assignment', 'assignment')
             ->innerJoin('publication.resourceNode', 'node')
@@ -261,33 +265,32 @@ class SlackSendRemindersCommand extends Command
             ->andWhere($qb->expr()->not($qb->expr()->exists($assignedToUsers)))
             ->andWhere('COALESCE(assignment.expiresOn, assignment.endsOn) >= :from')
             ->andWhere('COALESCE(assignment.expiresOn, assignment.endsOn) < :to')
+            ->orderBy('deadlineSort', 'ASC')
+            ->addOrderBy('publication.iid', 'ASC')
             ->setParameter('folder', 'folder')
             ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
             ->setParameter('visibilities', self::LEARNER_COURSE_VISIBILITIES)
             ->setParameter('urlId', $urlId)
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
+            ->setParameter('from', $from, Types::DATETIME_IMMUTABLE)
+            ->setParameter('to', $to, Types::DATETIME_IMMUTABLE)
         ;
 
         $rows = [];
         foreach ($qb->getQuery()->getScalarResult() as $row) {
-            $deadline = $row['deadline'];
+            // Scalar hydration does not apply the column type, so convert with the platform type.
+            $deadline = $this->utcFromDatabase($row['expiresOn'] ?? null)
+                ?? $this->utcFromDatabase($row['endsOn'] ?? null);
+            if (null === $deadline) {
+                continue;
+            }
             $rows[] = [
                 'iid' => (int) $row['iid'],
                 'title' => (string) $row['title'],
                 'courseId' => (int) $row['courseId'],
                 'sessionId' => (int) ($row['sessionId'] ?? 0),
-                'deadline' => $deadline instanceof DateTimeInterface ? $deadline : (string) $deadline,
+                'deadline' => $deadline,
             ];
         }
-
-        // DQL cannot ORDER BY COALESCE. The window is one day, so sorting here keeps the same order.
-        usort($rows, static function (array $left, array $right): int {
-            $leftAt = $left['deadline'] instanceof DateTimeInterface ? $left['deadline']->getTimestamp() : strtotime((string) $left['deadline']);
-            $rightAt = $right['deadline'] instanceof DateTimeInterface ? $right['deadline']->getTimestamp() : strtotime((string) $right['deadline']);
-
-            return $leftAt <=> $rightAt;
-        });
 
         return $rows;
     }
@@ -402,7 +405,7 @@ class SlackSendRemindersCommand extends Command
             ->setParameter('urlId', $urlId)
             ->setParameter('student', Session::STUDENT)
             ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
         ;
 
         return $this->rowsActiveInWindow($qb->getQuery()->getScalarResult(), true, $from, $to);
@@ -424,9 +427,9 @@ class SlackSendRemindersCommand extends Command
     }
 
     /**
-     * DQL cannot COALESCE a subquery, so the one-day window is applied here. Last activity is the
-     * latest course access, then the subscription date. A session with no subscription date uses
-     * the session access start. A direct subscription counts access in any session, as before.
+     * The one-day window is applied here. Last activity is the latest course access, then the
+     * subscription date. A session with no subscription date uses the session access start.
+     * A direct subscription counts access in any session, as before.
      *
      * @param list<array<string, mixed>> $rows
      *
@@ -443,18 +446,16 @@ class SlackSendRemindersCommand extends Command
             $userIds[(int) $row['userId']] = (int) $row['userId'];
         }
         $access = $this->latestCourseAccess(array_values($userIds), $inSession);
-        $fromWall = $from->format('Y-m-d H:i:s');
-        $toWall = $to->format('Y-m-d H:i:s');
         $kept = [];
         foreach ($rows as $row) {
             $userId = (int) $row['userId'];
             $courseId = (int) $row['courseId'];
             $sessionId = $inSession ? (int) ($row['sessionId'] ?? 0) : 0;
             $key = $userId.':'.$courseId.($inSession ? ':'.$sessionId : '');
-            $activity = $this->wallClock($access[$key] ?? null)
-                ?? $this->wallClock($row['subscribedAt'] ?? null)
-                ?? ($inSession ? $this->wallClock($row['accessStart'] ?? null) : null);
-            if (null === $activity || $activity < $fromWall || $activity >= $toWall) {
+            $activity = $access[$key]
+                ?? $this->utcFromDatabase($row['subscribedAt'] ?? null, Types::DATETIME_IMMUTABLE)
+                ?? ($inSession ? $this->utcFromDatabase($row['accessStart'] ?? null) : null);
+            if (null === $activity || $activity < $from || $activity >= $to) {
                 continue;
             }
             $kept[] = [
@@ -501,22 +502,30 @@ class SlackSendRemindersCommand extends Command
             if ($bySession) {
                 $key .= ':'.$row['sessionId'];
             }
-            $access[$key] = $row['lastAccess'];
+            $access[$key] = $this->utcFromDatabase($row['lastAccess']);
         }
 
         return $access;
     }
 
-    private function wallClock(mixed $value): ?string
+    /**
+     * getScalarResult() leaves datetimes as driver strings, including mapped columns and MAX().
+     * Convert with the platform type, then keep the clock in UTC, which is how the parameters are bound.
+     */
+    private function utcFromDatabase(mixed $value, string $type = Types::DATETIME_MUTABLE): ?DateTimeImmutable
     {
-        if ($value instanceof DateTimeInterface) {
-            return $value->format('Y-m-d H:i:s');
+        if (null === $value || '' === $value) {
+            return null;
         }
-        if (\is_string($value) && '' !== $value) {
-            return $value;
+        if (!$value instanceof DateTimeInterface) {
+            $platform = $this->entityManager->getConnection()->getDatabasePlatform();
+            $value = Type::getType($type)->convertToPHPValue($value, $platform);
+        }
+        if (!$value instanceof DateTimeInterface) {
+            return null;
         }
 
-        return null;
+        return new DateTimeImmutable($value->format('Y-m-d H:i:s'), new DateTimeZone('UTC'));
     }
 
     private function courseLabel(Course $course, ?Session $session): string
