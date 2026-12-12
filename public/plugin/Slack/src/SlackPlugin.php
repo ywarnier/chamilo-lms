@@ -127,6 +127,14 @@ class SlackPlugin extends Plugin
     public function getSettingsForm(): FormValidator
     {
         $form = parent::getSettingsForm();
+        // get_info() builds this form for the admin menu and the plugin list as well.
+        // Only the configure page renders and validates it, and only that page has the legacy session.
+        $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+        if ('configure_plugin.php' !== $script && !str_contains($uri, 'configure_plugin.php')) {
+            return $form;
+        }
+
         // The shared plugin form does not call protect(), so validate() would accept a cross-site POST.
         $form->protect();
 
