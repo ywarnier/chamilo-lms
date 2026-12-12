@@ -108,6 +108,26 @@ final class SlackNotificationsTest extends AbstractApiTest
         self::assertStringContainsString('2030', $request['body']['blocks'][2]['elements'][0]['text']);
     }
 
+    public function testClosedCourseAndGroupAssignmentStayOutOfTheChannel(): void
+    {
+        $subscriber = $this->subscriber(['notify_announcements' => 'true', 'notify_assignments' => 'true']);
+        $this->course->setVisibility(Course::CLOSED);
+        $announcement = (new CAnnouncement())->setTitle('Teachers only')->setContent('x');
+        $subscriber->onAnnouncementCreated(new AnnouncementCreatedEvent($this->context(['announcement' => $announcement, 'recipients' => ['everyone']])));
+
+        $this->course->setVisibility(Course::OPEN_PLATFORM);
+        $assignment = (new CStudentPublication())->setTitle('Group work')->setParent($this->course)->setFiletype('folder')
+            ->setWeight(0)->setActive(1)->setCreator($this->getAdmin())->setGroupCategoryWorkId(-1)
+            ->addCourseLink($this->course)
+        ;
+        $this->getEntityManager()->persist($assignment);
+        $this->getEntityManager()->flush();
+        $subscriber->onAssignmentCreated(new AssignmentCreatedEvent($this->context(['assignment' => $assignment])));
+        $subscriber->flush();
+
+        self::assertSame([], $this->requests, 'A closed course and a group assignment are not visible to the whole course.');
+    }
+
     public function testHiddenAssignmentIsNotPosted(): void
     {
         $subscriber = $this->subscriber(['notify_assignments' => 'true']);

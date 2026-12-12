@@ -16,6 +16,7 @@ use Chamilo\PluginBundle\Slack\SlackLinks;
 use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -107,6 +108,8 @@ class SlackSendRemindersCommand extends Command
         $days = $plugin->getDays(SlackPlugin::SETTING_DEADLINE_DAYS, SlackPlugin::DEFAULT_DEADLINE_DAYS);
         $from = $now->modify('+'.$days.' days');
 
+        // Same audience as the live notification: the whole course, not a group, a class,
+        // one learner, or a closed/hidden course.
         $rows = $this->connection->fetchAllAssociative(
             'SELECT p.iid, p.title, rl.c_id, rl.session_id, COALESCE(a.expires_on, a.ends_on) AS deadline
             FROM c_student_publication p
@@ -116,10 +119,17 @@ class SlackSendRemindersCommand extends Command
             INNER JOIN access_url_rel_course au ON au.c_id = c.id AND au.access_url_id = :url
             WHERE p.filetype = :folder
                 AND p.parent_id IS NULL
+                AND p.group_category_work_id = 0
                 AND rl.visibility = :published
                 AND rl.deleted_at IS NULL
                 AND rl.group_id IS NULL
+                AND rl.user_id IS NULL
+                AND rl.usergroup_id IS NULL
                 AND c.deleted_at IS NULL
+                AND c.visibility IN (:visibilities)
+                AND NOT EXISTS (
+                    SELECT 1 FROM c_student_publication_rel_user ru WHERE ru.work_id = p.iid
+                )
                 AND COALESCE(a.expires_on, a.ends_on) >= :from
                 AND COALESCE(a.expires_on, a.ends_on) < :to
             ORDER BY deadline',
@@ -127,8 +137,12 @@ class SlackSendRemindersCommand extends Command
                 'url' => $urlId,
                 'folder' => 'folder',
                 'published' => ResourceLink::VISIBILITY_PUBLISHED,
+                'visibilities' => [Course::REGISTERED, Course::OPEN_PLATFORM, Course::OPEN_WORLD],
                 'from' => $from->format('Y-m-d H:i:s'),
                 'to' => $from->modify('+1 day')->format('Y-m-d H:i:s'),
+            ],
+            [
+                'visibilities' => ArrayParameterType::INTEGER,
             ]
         );
 
@@ -175,11 +189,13 @@ class SlackSendRemindersCommand extends Command
             'SELECT cru.user_id, cru.c_id, AVG(COALESCE(v.progress, 0)) AS progress
             FROM course_rel_user cru
             INNER JOIN user u ON u.id = cru.user_id AND u.active = 1
-            INNER JOIN course c ON c.id = cru.c_id AND c.deleted_at IS NULL
+            INNER JOIN course c ON c.id = cru.c_id AND c.deleted_at IS NULL AND c.visibility IN (:visibilities)
             INNER JOIN access_url_rel_course au ON au.c_id = c.id AND au.access_url_id = :url
             INNER JOIN resource_link rl ON rl.c_id = cru.c_id
                 AND rl.session_id IS NULL
                 AND rl.group_id IS NULL
+                AND rl.user_id IS NULL
+                AND rl.usergroup_id IS NULL
                 AND rl.visibility = :published
                 AND rl.deleted_at IS NULL
             INNER JOIN c_lp lp ON lp.resource_node_id = rl.resource_node_id
@@ -203,9 +219,13 @@ class SlackSendRemindersCommand extends Command
             [
                 'url' => $urlId,
                 'published' => ResourceLink::VISIBILITY_PUBLISHED,
+                'visibilities' => [Course::REGISTERED, Course::OPEN_PLATFORM, Course::OPEN_WORLD],
                 'student' => CourseRelUser::STUDENT,
                 'from' => $to->modify('-1 day')->format('Y-m-d H:i:s'),
                 'to' => $to->format('Y-m-d H:i:s'),
+            ],
+            [
+                'visibilities' => ArrayParameterType::INTEGER,
             ]
         );
 

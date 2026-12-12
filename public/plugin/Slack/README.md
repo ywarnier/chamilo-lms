@@ -8,15 +8,17 @@ Slack's free plan: one custom app, an incoming webhook and/or a bot token, and t
 
 | Event | Destination | Condition |
 |---|---|---|
-| New course announcement | Channel | Sent to the whole course, not to a group, not scheduled for later |
-| New assignment (with its deadline) | Channel | Published, not in a group |
-| New forum thread or reply | Channel | Visible (no moderation pending, or once approved), forum published, not in a group |
+| New course announcement | Channel | Sent to every member of an open course, not to a group, not scheduled for later |
+| New assignment (with its deadline) | Channel | Published to the whole course, not a group or per-learner assignment |
+| New forum thread or reply | Channel | Visible to the whole course (no moderation pending, or once approved), forum published, not in a group |
 | Grade saved on a Gradebook evaluation | Direct message to the learner | Evaluation visible; needs the bot token |
 | Assignment deadline reminder | Channel | `slack:send-reminders`, N days before the deadline |
 | Unfinished course reminder | Direct message to the learner | `slack:send-reminders`, learning paths below 100% and no course access for N days |
 
 Content that only some people may see never goes to the channel, and grades never go anywhere but to
-the learner. Learners are matched to Slack accounts by e-mail address.
+the learner. That includes group and per-learner assignments, group forum posts, and anything in a
+closed or hidden course (those courses are not visible to learners). Learners are matched to Slack
+accounts by e-mail address.
 
 Messages are sent after the response has gone to the browser, with short timeouts. A Slack error is
 logged and never breaks the user's action.
@@ -49,9 +51,11 @@ parameters:
 ```
 
 Values in `config/plugin.yaml` take precedence over the form. The same file accepts `api_base_url`
-(e.g. `https://slack-gov.com/api` for GovSlack). The plugin only calls `slack.com`, `hooks.slack.com`,
-`slack-gov.com` and `hooks.slack-gov.com` over HTTPS, unless `allow_custom_endpoints: true` is set
-there, which is only meant for testing against a local mock server.
+(e.g. `https://slack-gov.com/api` for GovSlack). Web API calls go only to `slack.com` or
+`slack-gov.com` over HTTPS. The webhook URL must be `https://hooks.slack.com/services/...` or
+`https://hooks.slack-gov.com/services/...`. Neither call follows redirects. `allow_custom_endpoints: true`
+in that file is the only way to point either at another host, and it is only meant for testing against
+a local mock server.
 
 ## Reminders
 

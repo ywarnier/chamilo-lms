@@ -4,14 +4,18 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Event\AnnouncementCreatedEvent;
 use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
+use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\PluginBundle\Slack\SlackClient;
 use Chamilo\PluginBundle\Slack\SlackLinks;
 use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
@@ -63,6 +67,7 @@ class SlackEventSubscriber implements EventSubscriberInterface
         // Announcements for some users or a group, or scheduled for later, must not reach a shared channel now.
         if (null === $announcement
             || !$course instanceof Course
+            || !$course->isActive()
             || null !== $event->getGroup()
             || $event->isScheduled()
             || ['everyone'] !== $event->getRecipients()
@@ -89,8 +94,10 @@ class SlackEventSubscriber implements EventSubscriberInterface
         $course = $event->getCourse();
         if (null === $assignment
             || !$course instanceof Course
+            || !$course->isActive()
             || null !== $event->getGroup()
-            || true !== $assignment->getFirstResourceLink()?->isPublished()
+            || 0 !== $assignment->getGroupCategoryWorkId()
+            || !$this->isPublishedToWholeCourse($assignment, $course, $event->getSession())
             || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ASSIGNMENTS)
         ) {
             return;
@@ -122,8 +129,10 @@ class SlackEventSubscriber implements EventSubscriberInterface
             || null === $forum
             || null === $thread
             || !$course instanceof Course
+            || !$course->isActive()
             || null !== $event->getGroup()
-            || true !== $forum->getFirstResourceLink()?->isPublished()
+            || !$this->isPublishedToWholeCourse($forum, $course, $event->getSession())
+            || $this->postIsHiddenFromTheCourse($post, $course, $event->getSession())
             || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_FORUM_POSTS)
         ) {
             return;
@@ -220,6 +229,75 @@ class SlackEventSubscriber implements EventSubscriberInterface
         $plugin = SlackPlugin::create();
 
         return $plugin->isEnabled() && $plugin->isTrue($setting) && $plugin->canPostToChannel();
+    }
+
+    /**
+     * A resource link for this course and session that every member can open:
+     * published, not a group, not a class, not one learner.
+     * A session with no link of its own still sees the base course publication.
+     */
+    private function isPublishedToWholeCourse(AbstractResource $resource, Course $course, ?Session $session): bool
+    {
+        $node = $resource->getResourceNode();
+        if (!$node instanceof ResourceNode) {
+            return false;
+        }
+
+        $sessionId = $session?->getId();
+        $hasLinkInThisSession = false;
+        foreach ($node->getResourceLinks() as $link) {
+            if (!$link instanceof ResourceLink || !$this->linkBelongsToCourse($link, $course)) {
+                continue;
+            }
+            if ($link->getSession()?->getId() === $sessionId) {
+                $hasLinkInThisSession = true;
+                if ($this->isWholeCourseLink($link) && $link->isPublished()) {
+                    return true;
+                }
+            }
+        }
+
+        if (null === $session || $hasLinkInThisSession) {
+            return false;
+        }
+
+        foreach ($node->getResourceLinks() as $link) {
+            if ($link instanceof ResourceLink
+                && $this->linkBelongsToCourse($link, $course)
+                && null === $link->getSession()
+                && $this->isWholeCourseLink($link)
+                && $link->isPublished()
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Posts created in a group carry their own link. Approving one from the course page
+     * leaves the event's group empty, so the post link is what decides.
+     */
+    private function postIsHiddenFromTheCourse(CForumPost $post, Course $course, ?Session $session): bool
+    {
+        $node = $post->getResourceNode();
+        if (!$node instanceof ResourceNode || 0 === $node->getResourceLinks()->count()) {
+            return false;
+        }
+
+        return !$this->isPublishedToWholeCourse($post, $course, $session);
+    }
+
+    private function linkBelongsToCourse(ResourceLink $link, Course $course): bool
+    {
+        return null === $link->getDeletedAt()
+            && (int) $link->getCourse()?->getId() === (int) $course->getId();
+    }
+
+    private function isWholeCourseLink(ResourceLink $link): bool
+    {
+        return null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup();
     }
 
     private function courseLabel(Course $course, ?Session $session): string
