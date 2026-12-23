@@ -23,6 +23,7 @@ use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -101,6 +102,53 @@ final class ForumThreadActionApiTest extends AbstractApiTest
         $this->assertSame(404, $this->createThread($f, $f['learner'], ['forumId' => 999999999])['status']);
         $this->assertSame(403, $this->createThread($f, $f['teacher'], ['forumId' => $other['forum']->getIid()])['status']);
         $this->assertSame(403, $this->createThread($f, $other['learner'])['status'], 'Not a member of the course.');
+        $admin = $this->createThread($f, $this->getAdmin(), ['forumId' => $other['forum']->getIid()]);
+        $this->assertSame(403, $admin['status'], 'The forum of another course, even for an administrator.');
+    }
+
+    public function testALearnerCannotOpenAThreadInAHiddenForum(): void
+    {
+        $f = $this->forumCourse('hiddenforum');
+        $repository = self::getContainer()->get(CForumRepository::class);
+        $course = $this->getEntityManager()->find(Course::class, $f['course']->getId());
+        $repository->setVisibilityDraft($this->forum($f['forum']), $this->getEntityManager()->find(Course::class, $course->getId()));
+        $this->getEntityManager()->flush();
+
+        $this->assertSame(403, $this->createThread($f, $f['learner'])['status']);
+        $this->assertSame(201, $this->createThread($f, $f['teacher'])['status']);
+    }
+
+    public function testAttachmentsAreOnlyAcceptedWhereTheForumAllowsThem(): void
+    {
+        $f = $this->forumCourse('attach');
+        $path = tempnam(sys_get_temp_dir(), 'thread');
+        file_put_contents($path, 'notes of the thread');
+        $upload = fn (): array => [
+            'extra' => [
+                'parameters' => ['forumId' => (string) $f['forum']->getIid(), 'title' => 'With a file', 'text' => '<p>See file</p>'],
+                'files' => ['attachments' => [new UploadedFile($path, 'notes.txt', 'text/plain', null, true)]],
+            ],
+        ];
+        $url = '/api/forum_threads/create?cid='.$f['course']->getId();
+        $post = function () use ($f, $upload, $url): array {
+            $response = $this->createClientWithCredentials($this->getUserTokenFromUser($f['teacher']))->request(
+                'POST',
+                $url,
+                ['headers' => ['Content-Type' => 'multipart/form-data']] + $upload()
+            );
+
+            return ['status' => $response->getStatusCode(), 'data' => json_decode($response->getContent(false), true) ?? []];
+        };
+
+        $this->assertSame(403, $post()['status']);
+        $forum = $this->forum($f['forum']);
+        $forum->setAllowAttachments(1);
+        $this->getEntityManager()->flush();
+
+        $result = $post();
+        $this->assertSame(201, $result['status'], json_encode($result['data']));
+        $this->assertCount(1, $result['data']['attachments']);
+        unlink($path);
     }
 
     public function testNotificationsAreSubscribedUnlessTheCourseHidesThem(): void
