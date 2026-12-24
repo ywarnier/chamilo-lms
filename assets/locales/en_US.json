@@ -6437,5 +6437,15 @@
     "The content has changed. Reload the page and try again.": "The content has changed. Reload the page and try again.",
     "Only HTML documents keep versions, from their first change on.": "Only HTML documents keep versions, from their first change on.",
     "Initial content": "Initial content",
-    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.",
+  "No request: learners are subscribed as usual": "No request: learners are subscribed as usual",
+  "Request approved by an administrator": "Request approved by an administrator",
+  "Request approved by the student boss, then by an administrator": "Request approved by the student boss, then by an administrator",
+  "Subscription requests": "Subscription requests",
+  "Subscription request": "Subscription request",
+  "Seats": "Seats",
+  "Teaching hours": "Teaching hours",
+  "Cost": "Cost",
+  "Induction session": "Induction session",
+  "Terms the learner has to accept": "Terms the learner has to accept"
 }

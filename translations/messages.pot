@@ -47371,3 +47371,30 @@ msgstr "The cost of your sessions cannot be more than %s per year."
 
 msgid "You have to complete the session \"%s\" first."
 msgstr "You have to complete the session \"%s\" first."
+
+msgid "No request: learners are subscribed as usual"
+msgstr "No request: learners are subscribed as usual"
+
+msgid "Request approved by an administrator"
+msgstr "Request approved by an administrator"
+
+msgid "Request approved by the student boss, then by an administrator"
+msgstr "Request approved by the student boss, then by an administrator"
+
+msgid "Subscription requests"
+msgstr "Subscription requests"
+
+msgid "Subscription request"
+msgstr "Subscription request"
+
+msgid "Seats"
+msgstr "Seats"
+
+msgid "Teaching hours"
+msgstr "Teaching hours"
+
+msgid "Induction session"
+msgstr "Induction session"
+
+msgid "Terms the learner has to accept"
+msgstr "Terms the learner has to accept"

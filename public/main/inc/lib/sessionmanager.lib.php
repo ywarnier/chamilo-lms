@@ -5500,6 +5500,20 @@ class SessionManager
             return false;
         }
 
+        $source = api_get_session_entity($id);
+        $copy = api_get_session_entity($sid);
+        if (null !== $source && null !== $copy) {
+            $copy
+                ->setSubscriptionRequestMode($source->getSubscriptionRequestMode())
+                ->setSeats($source->getSeats())
+                ->setTeachingHours($source->getTeachingHours())
+                ->setCost($source->getCost())
+                ->setSubscriptionTerms($source->getSubscriptionTerms())
+                ->setInductionSession($source->getInductionSession())
+            ;
+            Database::getManager()->flush();
+        }
+
         if ($copy_courses) {
             // Register courses from the original session to the new session
             $courses = self::get_course_list_by_session_id($id);

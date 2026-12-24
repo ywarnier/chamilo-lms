@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
+use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionForm;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
@@ -49,6 +50,7 @@ final class SessionAddController extends AbstractController
         private readonly SessionCreationExtraFields $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SessionSubscriptionForm $subscriptionForm,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -74,6 +76,7 @@ final class SessionAddController extends AbstractController
             'reinscription' => $this->enabled('session.enable_auto_reinscription'),
             'replication' => $this->enabled('session.enable_session_replication'),
             'extraFields' => $this->extraFields->configuration(api_is_platform_admin()),
+            'subscriptionRequests' => $this->subscriptionForm->configuration(),
         ]);
     }
 
@@ -99,7 +102,7 @@ final class SessionAddController extends AbstractController
 
             return $this->response($options);
         }
-        if (!\in_array($type, ['templates', 'parents'], true)) {
+        if (!\in_array($type, ['templates', 'parents', 'induction'], true)) {
             return $this->response([], 400);
         }
         $qb = $this->em->createQueryBuilder()
@@ -117,6 +120,9 @@ final class SessionAddController extends AbstractController
                 ->setParameter('actor', $actor)
                 ->setParameter('relation', Session::SESSION_ADMIN)
             ;
+        }
+        if ('induction' === $type) {
+            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime());
         }
         $qb->orderBy('templates' === $type && $this->enabled('session.session_model_list_field_ordered_by_id') ? 's.id' : 's.title', 'ASC')
             ->addOrderBy('s.id', 'ASC')
@@ -182,7 +188,7 @@ final class SessionAddController extends AbstractController
                 'days_to_new_repetition' => (string) ($session->getDaysToNewRepetition() ?? ''),
                 'last_repetition' => $session->getLastRepetition(),
                 'validity_in_days' => (string) ($session->getValidityInDays() ?? ''),
-            ],
+            ] + $this->subscriptionForm->fields($session),
             'extraFields' => $extra,
         ]);
     }
@@ -221,6 +227,7 @@ final class SessionAddController extends AbstractController
                     throw $this->createAccessDeniedException();
                 }
             }
+            $subscription = $this->subscriptionForm->parse($payload, $url);
             // Re-read configuration at submission; a new field must not be silently ignored.
             $templateId = $request->request->getString('template_id');
             $template = '' === $templateId ? null : $this->managedSession(SessionCreationInput::integer($templateId, 1, 2147483647), $url);
@@ -252,7 +259,7 @@ final class SessionAddController extends AbstractController
         }
 
         try {
-            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor, $url) {
+            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor, $url, $subscription) {
                 $id = SessionManager::create_session(
                     $title,
                     $input['access_start_date'],
@@ -280,6 +287,10 @@ final class SessionAddController extends AbstractController
                     $input['days_to_new_repetition'],
                     $input['validity_in_days']
                 );
+                if (\is_int($id) && $id > 0 && [] !== $subscription) {
+                    $this->subscriptionForm->apply($this->em->find(Session::class, $id), $subscription);
+                    $this->em->flush();
+                }
                 if (\is_int($id) && $id > 0 && [] !== $collected['files']) {
                     $this->extraFields->persistFiles($id, $collected['files']);
                 }
