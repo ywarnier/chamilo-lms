@@ -69,6 +69,8 @@ final class ForumPostActionApiTest extends AbstractApiTest
         $this->assertSame(404, $this->reply($f, $f['learner'], ['threadId' => 999999999])['status']);
         $this->assertSame(404, $this->reply($f, $f['learner'], ['forumId' => 999999999])['status']);
         $this->assertSame(404, $this->reply($f, $f['learner'], ['parentPostId' => $foreign['first']])['status']);
+        $sibling = $this->createThread($f, $f['teacher'])['data']['postId'];
+        $this->assertSame(404, $this->reply($f, $f['learner'], ['parentPostId' => $sibling])['status'], 'Another thread of the forum.');
         $this->assertSame(400, $this->reply($f, $f['learner'], ['title' => ''])['status']);
         $this->assertSame(400, $this->reply($f, $f['learner'], ['text' => '<p></p>'])['status']);
         $this->assertSame(403, $this->reply($f, $foreign['learner'])['status'], 'Not a member of the course.');
@@ -210,7 +212,8 @@ final class ForumPostActionApiTest extends AbstractApiTest
     public function testDeletingAReplyKeepsItsAnswersAndTheCounters(): void
     {
         $f = $this->forumThread('delete', ['allowEdit' => 1]);
-        $middle = $this->reply($f, $f['learner'])['data']['postId'];
+        $top = $this->reply($f, $f['teacher'])['data']['postId'];
+        $middle = $this->reply($f, $f['learner'], ['parentPostId' => $top])['data']['postId'];
         $last = $this->reply($f, $f['teacher'], ['parentPostId' => $middle])['data']['postId'];
 
         $this->assertSame(403, $this->delete($f, $f['other'], $middle)['status']);
@@ -220,11 +223,21 @@ final class ForumPostActionApiTest extends AbstractApiTest
         $this->assertSame(200, $result['status'], json_encode($result['data']));
         $this->assertFalse($result['data']['threadDeleted']);
         $this->assertNull($this->post($middle));
-        $this->assertNull($this->post($last)->getPostParent());
+        $this->assertSame($top, $this->post($last)->getPostParent()->getIid(), 'Its answers move up to its parent.');
         $thread = $this->thread($f);
-        $this->assertSame(1, $thread->getThreadReplies());
-        $this->assertSame(2, $thread->getForum()->getForumPosts());
+        $this->assertSame(2, $thread->getThreadReplies());
+        $this->assertSame(3, $thread->getForum()->getForumPosts());
         $this->assertSame($last, $thread->getThreadLastPost()->getIid());
+    }
+
+    public function testALearnerCannotDeleteTheFirstPostOfItsOwnThread(): void
+    {
+        $f = $this->forumThread('ownfirst', ['allowEdit' => 1]);
+        $created = $this->createThread($f, $f['learner'])['data'];
+        $this->reply($f, $f['teacher'], ['threadId' => $created['threadId']]);
+
+        $this->assertSame(403, $this->delete($f, $f['learner'], $created['postId'])['status']);
+        $this->assertNotNull($this->post($created['postId']));
     }
 
     public function testDeletingTheOnlyPostDeletesTheThread(): void
