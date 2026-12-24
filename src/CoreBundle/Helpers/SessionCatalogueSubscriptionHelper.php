@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -23,9 +24,19 @@ final class SessionCatalogueSubscriptionHelper
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly SubscriptionRequestSettings $requestSettings,
     ) {}
 
     public function canSelfSubscribe(Session $session, User $user): bool
+    {
+        // These are requested, and approved, instead.
+        return !$this->requestSettings->requiresRequest($session) && $this->isOpenToUser($session, $user);
+    }
+
+    /**
+     * Whether the catalogue offers this session to the user, to subscribe or to request.
+     */
+    public function isOpenToUser(Session $session, User $user): bool
     {
         return $this->isInCatalogue($session, $user)
             && !$this->isForSale($session)
