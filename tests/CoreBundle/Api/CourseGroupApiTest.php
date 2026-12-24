@@ -230,6 +230,9 @@ final class CourseGroupApiTest extends AbstractApiTest
         $saved = $this->post($f, $f['teacher'], $id.'/members', ['selectedIds' => [$alice]]);
         $this->assertSame(201, $saved['status'], json_encode($saved['data']));
         $this->assertSame([$alice], $this->memberIds($id));
+        $others = [$bob, (int) $f['teacher']->getId()];
+        $this->assertSame(400, $this->post($f, $f['teacher'], $id.'/members', ['selectedIds' => $others])['status']);
+        $this->assertSame([$alice], $this->memberIds($id), 'A refused selection changes nobody.');
         $tutorOptions = $this->fetch($f, $f['teacher'], $id.'/tutors')['data'];
         $this->assertNotContains($alice, array_column($tutorOptions['options'], 'id'), 'A member cannot also tutor.');
 
@@ -268,6 +271,7 @@ final class CourseGroupApiTest extends AbstractApiTest
         $this->assertSame(201, $this->act($f, $f['teacher'], 'toggle-visibility', ['groupId' => $id, 'visible' => false])['status']);
         $this->assertFalse((bool) $this->group($id)->getStatus());
         $this->assertSame([], $this->listed($this->fetch($f, $f['alice'], 'list')), 'A closed group is not listed to outsiders.');
+        $this->assertSame(403, $this->fetch($f, $f['alice'], $id.'/detail')['status'], 'Nor can it be browsed.');
         $this->assertSame(201, $this->act($f, $f['teacher'], 'toggle-visibility', ['groupId' => $id, 'visible' => true])['status']);
         $this->assertTrue((bool) $this->group($id)->getStatus());
 
@@ -345,6 +349,7 @@ final class CourseGroupApiTest extends AbstractApiTest
 
         $this->assertSame(400, $this->act($f, $f['teacher'], 'create-class-groups', ['classIds' => []])['status']);
         $this->assertSame(403, $this->act($f, $f['teacher'], 'create-class-groups', ['classIds' => [999999999]])['status']);
+        $this->assertSame(403, $this->act($f, $f['alice'], 'create-class-groups', ['classIds' => [$class]])['status']);
         $result = $this->act($f, $f['teacher'], 'create-class-groups', ['classIds' => [$class], 'consistentLink' => true]);
 
         $this->assertSame(201, $result['status'], json_encode($result['data']));
@@ -386,6 +391,18 @@ final class CourseGroupApiTest extends AbstractApiTest
         $titles = array_column($this->listed($this->fetch($f, $f['teacher'], 'list')), 'title');
         $this->assertContains('Imported', $titles);
         $this->assertContains('Exported', $titles);
+    }
+
+    public function testACourseOpenToThePlatformStillKeepsItsGroupsToItsMembers(): void
+    {
+        $f = $this->groupCourse('open');
+        $stranger = $this->createUser('cg_stranger_open');
+        $em = $this->getEntityManager();
+        $course = $em->find(Course::class, $f['course']->getId());
+        $course->setVisibility(Course::OPEN_PLATFORM);
+        $em->flush();
+
+        $this->assertSame(403, $this->fetch($f, $stranger, 'list')['status']);
     }
 
     public function testGroupsOfTheBaseCourseAreNotTheGroupsOfAForeignSession(): void

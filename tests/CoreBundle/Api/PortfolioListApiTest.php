@@ -122,8 +122,9 @@ final class PortfolioListApiTest extends AbstractApiTest
 
         $this->assertSame('course', $result['mode']);
         $this->assertSame(['Here'], $this->titles($result));
+        $this->item($f['reader'], 'By the reader', Portfolio::VISIBILITY_VISIBLE, $f['course']);
         $byUser = $this->list($f['reader'], ['cid' => $f['course']->getId(), 'user' => $f['author']->getId()]);
-        $this->assertSame(['Here'], $this->titles($byUser));
+        $this->assertSame(['Here'], $this->titles($byUser), 'Only the entries of the chosen author.');
     }
 
     public function testASessionShowsItsEntriesAndThoseOfTheBaseCourseWhenAllowed(): void
@@ -204,6 +205,7 @@ final class PortfolioListApiTest extends AbstractApiTest
         $inParent = $this->item($f['author'], 'In parent', Portfolio::VISIBILITY_VISIBLE, $f['course']);
         $inChild = $this->item($f['author'], 'In child', Portfolio::VISIBILITY_VISIBLE, $f['course']);
         $this->item($f['author'], 'Uncategorised', Portfolio::VISIBILITY_VISIBLE, $f['course']);
+        $this->file($this->item($f['author'], 'Elsewhere', Portfolio::VISIBILITY_VISIBLE, $f['course']), $unrelated);
         $this->file($inParent, $parent);
         $this->file($inChild, $child);
         $tag = $this->tag($inChild, $f['course'], 'delta');
@@ -214,7 +216,7 @@ final class PortfolioListApiTest extends AbstractApiTest
         $this->assertEqualsCanonicalizing(['In parent', 'In child'], $this->titles($all));
         $some = $this->list($f['reader'], $query + ['categoryId' => $parent, 'subCategoryIds' => $child.','.$unrelated]);
         $this->assertEqualsCanonicalizing(['In parent', 'In child'], $this->titles($some));
-        $this->assertCount(3, $this->list($f['reader'], $query + ['categoryId' => 999999999])['items']);
+        $this->assertCount(4, $this->list($f['reader'], $query + ['categoryId' => 999999999])['items']);
 
         $tagged = $this->list($f['reader'], $query + ['tags' => [$tag, 0]]);
         $this->assertSame(['In child'], $this->titles($tagged));
