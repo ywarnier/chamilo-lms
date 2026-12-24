@@ -47269,3 +47269,63 @@ msgstr ""
 
 msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
 msgstr ""
+
+msgid "Enable session subscription requests"
+msgstr "Enable session subscription requests"
+
+msgid "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+msgstr "Learners request their subscription to sessions that require it, and their student boss and/or an administrator approve it. Each session chooses its own mode."
+
+msgid "Requests of learners without a student boss"
+msgstr "Requests of learners without a student boss"
+
+msgid "What happens when a session requires the approval of a student boss and the learner has none."
+msgstr "What happens when a session requires the approval of a student boss and the learner has none."
+
+msgid "Maximum sessions per year"
+msgstr "Maximum sessions per year"
+
+msgid "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum teaching hours per year"
+msgstr "Maximum teaching hours per year"
+
+msgid "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Teaching hours a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "Maximum cost per year"
+msgstr "Maximum cost per year"
+
+msgid "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+msgstr "Total cost of the sessions a learner can take in a year, pending requests included. 0 means no limit."
+
+msgid "First day of the year for yearly limits"
+msgstr "First day of the year for yearly limits"
+
+msgid "Month and day (MM-DD) on which the yearly limits start again."
+msgstr "Month and day (MM-DD) on which the yearly limits start again."
+
+msgid "Require the induction session"
+msgstr "Require the induction session"
+
+msgid "A learner can only request a session after completing the induction session it names."
+msgstr "A learner can only request a session after completing the induction session it names."
+
+msgid "Validity of the approval link sent by email, in days"
+msgstr "Validity of the approval link sent by email, in days"
+
+msgid "A student boss can decide on a request from the link in the email during this number of days."
+msgstr "A student boss can decide on a request from the link in the email during this number of days."
+
+msgid "Default terms for subscription requests"
+msgstr "Default terms for subscription requests"
+
+msgid "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+msgstr "Text learners accept when requesting a session that has no terms of its own. Leave empty to ask for no acceptance."
+
+msgid "Send the request to the administrators"
+msgstr "Send the request to the administrators"
+
+msgid "Refuse the request"
+msgstr "Refuse the request"
