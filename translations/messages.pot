@@ -47329,3 +47329,45 @@ msgstr "Send the request to the administrators"
 
 msgid "Refuse the request"
 msgstr "Refuse the request"
+
+msgid "This session cannot be requested."
+msgstr "This session cannot be requested."
+
+msgid "This session is over."
+msgstr "This session is over."
+
+msgid "You have to accept the terms first."
+msgstr "You have to accept the terms first."
+
+msgid "You are already subscribed to this session."
+msgstr "You are already subscribed to this session."
+
+msgid "You already have a pending request for this session."
+msgstr "You already have a pending request for this session."
+
+msgid "This request cannot be cancelled."
+msgstr "This request cannot be cancelled."
+
+msgid "You cannot decide on this request."
+msgstr "You cannot decide on this request."
+
+msgid "There is no free seat in this session."
+msgstr "There is no free seat in this session."
+
+msgid "The user could not be subscribed to the session."
+msgstr "The user could not be subscribed to the session."
+
+msgid "You have no student boss to approve your request."
+msgstr "You have no student boss to approve your request."
+
+msgid "You cannot take more than %s sessions per year."
+msgstr "You cannot take more than %s sessions per year."
+
+msgid "You cannot take more than %s teaching hours per year."
+msgstr "You cannot take more than %s teaching hours per year."
+
+msgid "The cost of your sessions cannot be more than %s per year."
+msgstr "The cost of your sessions cannot be more than %s per year."
+
+msgid "You have to complete the session \"%s\" first."
+msgstr "You have to complete the session \"%s\" first."

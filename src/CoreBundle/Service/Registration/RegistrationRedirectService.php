@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use ChamiloSession as Session;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,7 @@ class RegistrationRedirectService
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly SubscriptionRequestSettings $subscriptionRequestSettings,
     ) {}
 
     /**
@@ -115,7 +117,9 @@ class RegistrationRedirectService
         $sessionId = (int) Session::read('session_redirect');
         // Checked again here: the value lives in the session between the link and the submission.
         if ($sessionId > 0 && !Session::read('SessionIsPremium') && $this->isPubliclyListedSession($sessionId)) {
-            if (!empty(api_get_session_info($sessionId))) {
+            $session = $this->em->getRepository(SessionEntity::class)->find($sessionId);
+            // A session that requires a request is never subscribed to directly.
+            if (null !== $session && !$this->subscriptionRequestSettings->requiresRequest($session)) {
                 SessionManager::subscribeUsersToSession($sessionId, [$userId], SESSION_VISIBLE_READ_ONLY, false);
             }
         }
