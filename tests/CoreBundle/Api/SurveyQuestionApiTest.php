@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -150,6 +151,10 @@ final class SurveyQuestionApiTest extends AbstractApiTest
         $this->assertSame(400, $this->edit($f, $survey, $parent, ['question' => 'Parent', 'options' => [['text' => 'Yes'], ['text' => 'No']]] + $dependency)['status'], 'Not on itself.');
         $this->assertSame(400, $this->edit($f, $survey, $child, ['question' => 'Child', 'parentQuestionId' => $open, 'parentOptionId' => $option])['status'], 'Not on an open question.');
         $this->assertSame(400, $this->edit($f, $survey, $child, ['question' => 'Child', 'parentQuestionId' => $parent, 'parentOptionId' => 999999999])['status']);
+        $dropdown = $this->create($f, $survey, ['type' => 'dropdown', 'question' => 'List', 'options' => [['text' => 'a'], ['text' => 'b']]]);
+        $listed = $this->questions($survey)[3]->getOptions()->first()->getIid();
+        $this->assertSame(400, $this->post($f, $f['teacher'], $survey, '', ['type' => 'open', 'question' => 'x', 'parentQuestionId' => $dropdown, 'parentOptionId' => $listed])['status'], 'Not on a dropdown.');
+        $this->assertSame(204, $this->remove($f, $f['teacher'], $survey, $dropdown));
         $this->assertSame(200, $this->edit($f, $survey, $child, ['question' => 'Child'])['status']);
         $this->assertNull($this->questions($survey)[2]->getParent());
 
@@ -173,6 +178,31 @@ final class SurveyQuestionApiTest extends AbstractApiTest
         $this->assertSame(404, $this->remove($f, $f['teacher'], $survey, $this->create($other, $foreign, $payload)));
         $this->assertSame(['Kept'], $this->texts($this->questions($survey)));
         $this->assertCount(1, $this->questions($foreign));
+    }
+
+    public function testASessionCoachEditsOnlyWithExtendedRights(): void
+    {
+        $f = $this->context('coach');
+        $coach = $this->createUser('svq_coach');
+        $session = $this->createSession('svq coached session');
+        $em = $this->getEntityManager();
+        $session = $em->find(Session::class, $session->getId());
+        $course = $em->find(Course::class, $f['course']->getId());
+        $course->setVisibility(Course::REGISTERED);
+        $session->addCourse($course);
+        $session->addUserInCourse(Session::COURSE_COACH, $em->find(User::class, $coach->getId()), $course);
+        $em->flush();
+        $survey = $this->survey($f, 'In the session', 'SESSION', 0, $session);
+        $url = '/api/survey/questions/'.$survey->getIid().'?sid='.$session->getId();
+        $payload = ['type' => 'open', 'question' => 'x'];
+        $this->setting('allow_coach_to_edit_course_session', 'true');
+
+        $this->setting('survey.extend_rights_for_coach_on_survey', 'false');
+        $this->assertSame(403, $this->send($f, $coach, 'POST', $url, $payload)['status']);
+
+        $this->setting('survey.extend_rights_for_coach_on_survey', 'true');
+        $allowed = $this->send($f, $coach, 'POST', $url, $payload);
+        $this->assertSame(201, $allowed['status'], json_encode($allowed['data']));
     }
 
     public function testMeetingPollsHiddenAndAnsweredSurveysCannotBeEdited(): void
@@ -277,6 +307,11 @@ final class SurveyQuestionApiTest extends AbstractApiTest
         $this->invite($todo, $f['learner'], false);
         $this->invite($done, $f['learner'], true);
         $this->invite($closed, $f['learner'], false);
+        $future = $this->survey($f, 'Soon', 'SOON');
+        $future->setAvailFrom(new DateTime('+5 days'));
+        $this->getEntityManager()->flush();
+        $this->invite($future, $f['learner'], false);
+        $this->invite($this->survey($f, 'For a classmate', 'MATE'), $this->createUser('svq_mate'), false);
 
         $list = $this->list($f, $f['learner']);
 
@@ -309,7 +344,7 @@ final class SurveyQuestionApiTest extends AbstractApiTest
     /**
      * @param Context $f
      */
-    private function survey(array $f, string $title, string $code, int $type = 0): CSurvey
+    private function survey(array $f, string $title, string $code, int $type = 0, ?Session $session = null): CSurvey
     {
         $course = $this->getEntityManager()->find(Course::class, $f['course']->getId());
         $survey = (new CSurvey())
@@ -327,7 +362,7 @@ final class SurveyQuestionApiTest extends AbstractApiTest
             ->setSurveyVersion('')
             ->setParent($course)
             ->setCreator($this->getAdmin())
-            ->addCourseLink($course)
+            ->addCourseLink($course, null === $session ? null : $this->getEntityManager()->find(Session::class, $session->getId()))
         ;
         $em = $this->getEntityManager();
         $em->persist($survey);
