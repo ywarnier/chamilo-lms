@@ -76,6 +76,7 @@ final class CourseSessionApiTest extends AbstractApiTest
         $this->assertSame(403, $this->get($this->url($session, $courses), $general)['status']);
         $this->assertSame(200, $this->get($this->url($session, $courses), $sessionAdmin)['status']);
         $this->assertSame(403, $this->action('update-user-courses', ['sessionId' => $session, 'userId' => $student->getId()], $courseCoach)['status']);
+        $this->assertSame(403, $this->action('update-user-courses', ['sessionId' => $session, 'userId' => $student->getId()], $general)['status']);
         $this->assertFalse($this->get($this->url($session, 'overview'), $general)['data']['canManageUserCourses']);
 
         $this->assertSame(400, $this->get($this->url(999999999, 'overview'))['status']);
@@ -119,6 +120,11 @@ final class CourseSessionApiTest extends AbstractApiTest
         $this->assertSame(['cs_bert', 'cs_anna'], $names('?view=available&search=cs_&sort=username&order=desc'));
         $this->assertSame(['cs_anna', 'cs_bert'], $names('?view=available&search=cs_&scope=no_session&sort=username'));
         $this->assertSame([], $names('?view=available&search=cs_&firstLetter=Q'));
+
+        $gone = $this->createUser('cs_gone');
+        $this->getEntityManager()->getConnection()->executeStatement('UPDATE user SET active = ? WHERE id = ?', [User::SOFT_DELETED, $gone->getId()]);
+        $this->assertSame(['cs_anna', 'cs_bert'], $names('?view=available&search=cs_&sort=username'), 'Deleted accounts are not offered.');
+        $this->assertSame(403, $this->action('subscribe-users', ['sessionId' => $session, 'userIds' => [$gone->getId()]])['status']);
 
         $this->assertSame(400, $this->action('subscribe-users', ['sessionId' => $session, 'userIds' => [0]])['status']);
         $this->assertSame(403, $this->action('subscribe-users', ['sessionId' => $session, 'userIds' => [999999999]])['status']);
