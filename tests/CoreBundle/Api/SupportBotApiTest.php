@@ -72,16 +72,19 @@ final class SupportBotApiTest extends AbstractApiTest
             'no nodes' => ['nodes' => []] + $this->tree('x'),
             'no entry' => ['entryNodeRef' => ''] + $this->tree('x'),
             'unknown entry' => ['entryNodeRef' => 'zz'] + $this->tree('x'),
-            'duplicate ref' => ['nodes' => [$node('a', [$end]), $node('a', [$end])]] + $this->tree('x'),
-            'no options' => ['nodes' => [$node('a', [])]] + $this->tree('x'),
-            'bad action' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'nonsense']])]] + $this->tree('x'),
-            'unknown target' => ['nodes' => [$node('a', [$goto('zz')])]] + $this->tree('x'),
-            'outside link' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'open_link', 'targetUrl' => 'https://example.org'], $end])]] + $this->tree('x'),
-            'no category' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'escalate_ticket']])]] + $this->tree('x'),
-            'link only leaf' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'open_link', 'targetUrl' => '/x']])]] + $this->tree('x'),
-            'cycle' => ['nodes' => [$node('a', [$goto('b')]), $node('b', [$goto('a')])]] + $this->tree('x'),
-            'unreachable' => ['nodes' => [$node('a', [$end]), $node('b', [$end])]] + $this->tree('x'),
+            'duplicate ref' => ['nodes' => [$node('a', [$end]), $node('a', [$end])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'no options' => ['nodes' => [$node('a', [])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'bad action' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'nonsense']])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'unknown target' => ['nodes' => [$node('a', [$goto('zz')])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'outside link' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'open_link', 'targetUrl' => 'https://example.org'], $end])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'no category' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'escalate_ticket']])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'link only leaf' => ['nodes' => [$node('a', [['label' => 'l', 'actionType' => 'open_link', 'targetUrl' => '/x']])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'cycle' => ['nodes' => [$node('a', [$goto('b')]), $node('b', [$goto('a')])], 'entryNodeRef' => 'a'] + $this->tree('x'),
+            'unreachable' => ['nodes' => [$node('a', [$end]), $node('b', [$end])], 'entryNodeRef' => 'a'] + $this->tree('x'),
         ];
+
+        // The control: the same shape without a fault is accepted.
+        $this->created(['nodes' => [$node('a', [$goto('b')]), $node('b', [$end])], 'entryNodeRef' => 'a'] + $this->tree('control'));
 
         foreach ($trees as $label => $tree) {
             $this->assertSame(400, $this->send('POST', self::ADMIN_URL, $tree)['status'], $label);
@@ -133,6 +136,9 @@ final class SupportBotApiTest extends AbstractApiTest
         $this->assertSame(404, $this->send('POST', '/api/support-bot/runtime/start', [], $user)['status']);
         $id = $this->publish($this->tree('Walk'));
         $this->assertTrue($this->send('GET', '/api/support-bot/runtime', null, $user)['data']['enabled']);
+        $this->setting('ticket.ticket_support_bot_enabled', 'false');
+        $this->assertFalse($this->send('GET', '/api/support-bot/runtime', null, $user)['data']['enabled'], 'A published tree does not switch it on.');
+        $this->enable();
 
         $start = $this->send('POST', '/api/support-bot/runtime/start', [], $user);
         $this->assertSame(201, $start['status'], json_encode($start['data']));
