@@ -52,12 +52,7 @@ final class CourseSessionApiTest extends AbstractApiTest
             $s->addUserInSession(Session::STUDENT, $this->user($student));
         });
 
-        // A course coach sees the session in the list but cannot open it: the manager asks
-        // Session::hasCourseCoachInCourse() without a course, which always answers no.
-        $this->assertSame(['cs_access'], array_column($this->get('/api/course-sessions/list', $courseCoach)['data']['items'], 'title'));
-        $this->assertSame(403, $this->get($this->url($session, 'overview'), $courseCoach)['status']);
-
-        foreach ([$general, $sessionAdmin] as $manager) {
+        foreach ([$general, $courseCoach, $sessionAdmin] as $manager) {
             $list = $this->get('/api/course-sessions/list', $manager);
             $this->assertSame(200, $list['status'], $manager->getUsername().' '.json_encode($list['data']));
             $this->assertSame(['cs_access'], array_column($list['data']['items'], 'title'), $manager->getUsername());
