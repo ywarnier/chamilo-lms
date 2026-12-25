@@ -27,7 +27,7 @@ final class Version20261224120000 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
-        // V200\Version20201212114906 adds the columns first on a migration from 1.11.
+        // V200\Version20201212114906 (from 1.11) or V310\Version20261124095000 adds the columns first.
         $session = $schema->getTable('session');
         foreach (self::COLUMNS as $column => $definition) {
             if (!$session->hasColumn($column)) {
