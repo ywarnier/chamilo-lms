@@ -6447,5 +6447,20 @@
   "Teaching hours": "Teaching hours",
   "Cost": "Cost",
   "Induction session": "Induction session",
-  "Terms the learner has to accept": "Terms the learner has to accept"
+  "Terms the learner has to accept": "Terms the learner has to accept",
+  "Requests to approve": "Requests to approve",
+  "Session subscription requests": "Session subscription requests",
+  "My session requests": "My session requests",
+  "Requested on": "Requested on",
+  "Approve": "Approve",
+  "Request subscription": "Request subscription",
+  "Send request": "Send request",
+  "There is no free seat: your request will wait until one is available.": "There is no free seat: your request will wait until one is available.",
+  "I accept these terms": "I accept these terms",
+  "Waiting for your student boss": "Waiting for your student boss",
+  "Waiting for an administrator": "Waiting for an administrator",
+  "Rejected by the student boss": "Rejected by the student boss",
+  "Rejected by an administrator": "Rejected by an administrator",
+  "Approved": "Approved",
+  "Session requests": "Session requests"
 }

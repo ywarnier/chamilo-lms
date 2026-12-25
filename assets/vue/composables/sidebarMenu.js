@@ -575,6 +575,28 @@ export function useSidebarMenu() {
       }
     }
 
+    if (
+      securityStore.isAuthenticated &&
+      "true" === platformConfigStore.getSetting("workflows.session_subscription_requests_enabled")
+    ) {
+      const requestItems = [
+        { label: t("My session requests"), route: { name: "SessionSubscriptionMine" } },
+        ...(securityStore.isStudentBoss
+          ? [{ label: t("Requests to approve"), route: { name: "SessionSubscriptionApprovals" } }]
+          : []),
+        ...(securityStore.isGranted("ROLE_SESSION_MANAGER")
+          ? [{ label: t("Session subscription requests"), route: { name: "SessionSubscriptionQueue" } }]
+          : []),
+      ]
+
+      items.push({
+        icon: "mdi mdi-clipboard-check-outline",
+        label: t("Session requests"),
+        items: requestItems,
+        expanded: isActive({ items: requestItems }),
+      })
+    }
+
     if (showBuyCoursesMenuItem.value) {
       items.push({
         icon: "mdi mdi-cart-outline",

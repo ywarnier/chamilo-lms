@@ -47398,3 +47398,42 @@ msgstr "Induction session"
 
 msgid "Terms the learner has to accept"
 msgstr "Terms the learner has to accept"
+
+msgid "Requests to approve"
+msgstr "Requests to approve"
+
+msgid "Session subscription requests"
+msgstr "Session subscription requests"
+
+msgid "My session requests"
+msgstr "My session requests"
+
+msgid "Requested on"
+msgstr "Requested on"
+
+msgid "Approve"
+msgstr "Approve"
+
+msgid "Send request"
+msgstr "Send request"
+
+msgid "There is no free seat: your request will wait until one is available."
+msgstr "There is no free seat: your request will wait until one is available."
+
+msgid "I accept these terms"
+msgstr "I accept these terms"
+
+msgid "Waiting for your student boss"
+msgstr "Waiting for your student boss"
+
+msgid "Waiting for an administrator"
+msgstr "Waiting for an administrator"
+
+msgid "Rejected by the student boss"
+msgstr "Rejected by the student boss"
+
+msgid "Rejected by an administrator"
+msgstr "Rejected by an administrator"
+
+msgid "Session requests"
+msgstr "Session requests"

@@ -55,6 +55,7 @@
         :key="session.id"
         :session="session"
         @rate="onRatingChange"
+        @requested="loadRequestStates"
         @subscribed="onSessionSubscribed"
       />
     </div>
@@ -73,6 +74,7 @@ import InputText from "primevue/inputtext"
 import Button from "primevue/button"
 import { FilterMatchMode } from "@primevue/core/api"
 import CatalogueSessionCard from "../../components/session/CatalogueSessionCard.vue"
+import sessionSubscriptionService from "../../services/sessionSubscriptionService"
 import { useSecurityStore } from "../../store/securityStore"
 import * as userRelCourseVoteService from "../../services/userRelCourseVoteService"
 import sessionService from "../../services/sessionService"
@@ -165,6 +167,16 @@ const onSessionSubscribed = (sessionId) => {
   }
 }
 
+// Only the sessions that have to be requested get a state; the others keep direct subscription.
+const loadRequestStates = async () => {
+  if ("true" !== platformConfigStore.getSetting("workflows.session_subscription_requests_enabled")) {
+    return
+  }
+
+  const states = await sessionSubscriptionService.getStates(sessions.value.map((s) => s.id))
+  sessions.value.forEach((session) => (session.requestState = states[session.id] ?? null))
+}
+
 const load = async () => {
   status.value = true
   try {
@@ -172,7 +184,9 @@ const load = async () => {
     sessions.value = data.map((s) => ({
       ...s,
       userVote: null,
+      requestState: null,
     }))
+    await loadRequestStates()
 
     const votes = await userRelCourseVoteService.getUserVotes({
       userId: currentUserId,
