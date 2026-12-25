@@ -12,13 +12,20 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
+use Chamilo\CoreBundle\Service\Session\NewSession;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionForm;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
@@ -27,7 +34,6 @@ use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -52,6 +58,11 @@ final class SessionAddController extends AbstractController
         private readonly SessionCreationExtraFields $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly SessionWriter $sessionWriter,
         private readonly SessionSubscriptionForm $subscriptionForm,
     ) {}
 
@@ -64,7 +75,7 @@ final class SessionAddController extends AbstractController
             $categories[] = ['value' => $category->getId(), 'label' => $category->getTitle()];
         }
         $statuses = [];
-        foreach (SessionManager::getStatusList() as $value => $label) {
+        foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
         $localNow = str_replace(' ', 'T', substr((string) api_get_local_time(), 0, 16));
@@ -77,7 +88,7 @@ final class SessionAddController extends AbstractController
             'localNow' => $localNow,
             'reinscription' => $this->enabled('session.enable_auto_reinscription'),
             'replication' => $this->enabled('session.enable_session_replication'),
-            'extraFields' => $this->extraFields->configuration(api_is_platform_admin()),
+            'extraFields' => $this->extraFields->configuration($this->userHelper->isPlatformAdmin()),
             'subscriptionRequests' => $this->subscriptionForm->configuration(),
         ]);
     }
@@ -116,7 +127,7 @@ final class SessionAddController extends AbstractController
             ->setParameter('url', $url)
             ->setParameter('query', '%'.mb_strtolower($query).'%')
         ;
-        if (!api_is_platform_admin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
+        if (!$this->userHelper->isPlatformAdmin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
             $qb->innerJoin('s.users', 'membership')
                 ->andWhere('membership.user = :actor AND membership.relationType = :relation')
                 ->setParameter('actor', $actor)
@@ -132,7 +143,7 @@ final class SessionAddController extends AbstractController
         ;
         $options = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'label' => UserExtraFieldFormService::sanitizePlainText($row['title'])];
             }
         }
@@ -145,7 +156,7 @@ final class SessionAddController extends AbstractController
     {
         [$actor, $url] = $this->scope($request);
         $session = $this->managedSession($id, $url);
-        $extra = $this->extraFields->configuration(api_is_platform_admin(), $id);
+        $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $id);
         if ($extra['legacyRequired']) {
             return $this->response(['legacyRequired' => true]);
         }
@@ -167,7 +178,7 @@ final class SessionAddController extends AbstractController
 
         return $this->response([
             'legacyRequired' => false,
-            'pictureUrl' => $session->hasImage() ? SessionManager::getSessionPictureUrl($session) : '',
+            'pictureUrl' => $session->hasImage() ? $this->assets->getAssetUrl($session->getImage()) : '',
             'fields' => [
                 'session_category' => $category?->getId() ?? 0,
                 'description' => Security::remove_XSS($session->getDescription() ?? '', COURSEMANAGER),
@@ -175,7 +186,7 @@ final class SessionAddController extends AbstractController
                 'access_mode' => $duration > 0 ? 'duration' : 'dates',
                 'duration' => $duration > 0 ? (string) $duration : '',
                 'session_visibility' => \in_array($session->getVisibility(), [1, 2, 3], true) ? $session->getVisibility() : 1,
-                'status' => SessionManager::STATUS_PLANNED,
+                'status' => Session::STATUS_PLANNED,
                 'access_start_date' => $this->localDate($session->getAccessStartDate()),
                 'access_end_date' => $this->localDate($session->getAccessEndDate()),
                 'display_start_date' => $this->localDate($session->getDisplayStartDate()),
@@ -233,7 +244,7 @@ final class SessionAddController extends AbstractController
             // Re-read configuration at submission; a new field must not be silently ignored.
             $templateId = $request->request->getString('template_id');
             $template = '' === $templateId ? null : $this->managedSession(SessionCreationInput::integer($templateId, 1, 2147483647), $url);
-            $extra = $this->extraFields->configuration(api_is_platform_admin(), $template?->getId());
+            $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $template?->getId());
             if ($extra['legacyRequired']) {
                 return $this->response(['error' => 'Use the legacy form for this configuration.'], 409);
             }
@@ -261,8 +272,8 @@ final class SessionAddController extends AbstractController
         }
 
         try {
-            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor, $url, $subscription) {
-                $id = SessionManager::create_session(
+            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor, $subscription): Session {
+                $session = $this->sessionWriter->create(new NewSession(
                     $title,
                     $input['access_start_date'],
                     $input['access_end_date'],
@@ -270,39 +281,37 @@ final class SessionAddController extends AbstractController
                     $input['display_end_date'],
                     $input['coach_access_start_date'],
                     $input['coach_access_end_date'],
-                    $coachIds,
-                    $input['category'],
-                    $input['visibility'],
-                    false,
-                    $input['duration'],
-                    $description,
-                    (int) $input['show_description'],
-                    $collected['values'],
-                    $actor->getId(),
-                    $input['send_subscription_notification'],
-                    $url->getId(),
-                    $input['status'],
-                    $input['notify_boss'],
-                    $input['parent'],
-                    $input['days_to_reinscription'],
-                    $input['last_repetition'],
-                    $input['days_to_new_repetition'],
-                    $input['validity_in_days']
-                );
-                if (\is_int($id) && $id > 0 && [] !== $subscription) {
-                    $this->subscriptionForm->apply($this->em->find(Session::class, $id), $subscription);
+                    duration: $input['duration'],
+                    coachIds: $coachIds,
+                    adminId: (int) $actor->getId(),
+                    categoryId: (int) $input['category'],
+                    visibility: $input['visibility'],
+                    status: $input['status'],
+                    description: $description,
+                    showDescription: (bool) $input['show_description'],
+                    sendSubscriptionNotification: $input['send_subscription_notification'],
+                    notifyBoss: $input['notify_boss'],
+                    parentId: $input['parent'],
+                    daysToReinscription: (int) $input['days_to_reinscription'],
+                    lastRepetition: $input['last_repetition'],
+                    daysToNewRepetition: (int) $input['days_to_new_repetition'],
+                    validityInDays: (int) $input['validity_in_days'],
+                    extraFields: $collected['values']
+                ));
+                if ([] !== $subscription) {
+                    $this->subscriptionForm->apply($session, $subscription);
                     $this->em->flush();
                 }
-                if (\is_int($id) && $id > 0 && [] !== $collected['files']) {
-                    $this->extraFields->persistFiles($id, $collected['files']);
+                if ([] !== $collected['files']) {
+                    $this->extraFields->persistFiles((int) $session->getId(), $collected['files']);
                 }
 
-                return $id;
+                return $session;
             };
-            $id = [] === $collected['files'] ? $create() : $this->em->getConnection()->transactional($create);
-            if (!\is_int($id) || $id <= 0) {
-                return $this->response(['error' => \is_string($id) ? $id : 'Error'], 400);
-            }
+            $session = [] === $collected['files'] ? $create() : $this->em->getConnection()->transactional($create);
+            $id = (int) $session->getId();
+        } catch (SessionRefusedException $exception) {
+            return $this->response(['error' => $exception->getMessage()], 400);
         } catch (Throwable $exception) {
             $this->logger->error('Administrative session creation failed.', ['exception' => $exception]);
 
@@ -311,9 +320,7 @@ final class SessionAddController extends AbstractController
         if (null !== $picture || null !== $templatePicture) {
             try {
                 if (null !== $picture) {
-                    if (false === SessionManager::updateSessionPicture($id, $picture)) {
-                        throw new RuntimeException('Session picture could not be saved.');
-                    }
+                    $this->sessionWriter->setPicture($session, $picture);
                 } else {
                     $asset = (new Asset())
                         ->setCategory(Asset::SESSION)
@@ -321,10 +328,6 @@ final class SessionAddController extends AbstractController
                         ->setCrop($templatePicture['crop'])
                     ;
                     $this->assets->createFromString($asset, $templatePicture['mime'], $templatePicture['content']);
-                    $session = $this->em->find(Session::class, $id);
-                    if (!$session instanceof Session) {
-                        throw new RuntimeException('Session picture could not be saved.');
-                    }
                     $session->setImage($asset);
                     $this->em->flush();
                 }
@@ -346,8 +349,8 @@ final class SessionAddController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !SessionManager::cantEditSession(null, false)
-            || (api_is_session_admin() && $this->enabled('limit_session_admin_role'))
+            || !$this->sessionAccessHelper->canManageSessions()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->enabled('limit_session_admin_role'))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -358,7 +361,7 @@ final class SessionAddController extends AbstractController
     private function managedSession(int $id, AccessUrl $url): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if ($session instanceof Session && SessionManager::canManageSessionId($id)) {
+        if ($session instanceof Session && $this->sessionAccessHelper->canManageId($id)) {
             foreach ($session->getUrls() as $relation) {
                 if ($relation->getUrl()?->getId() === $url->getId()) {
                     return $session;
@@ -380,7 +383,7 @@ final class SessionAddController extends AbstractController
 
     private function selfCoachOnly(): bool
     {
-        return !api_is_platform_admin() && api_is_teacher();
+        return !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
     }
 
     private function userOption(User $user): array
@@ -390,7 +393,7 @@ final class SessionAddController extends AbstractController
 
     private function enabled(string $setting): bool
     {
-        return 'true' === api_get_setting($setting);
+        return 'true' === $this->settingsManager->getSetting($setting, true);
     }
 
     private function localDate(?DateTimeInterface $date): string

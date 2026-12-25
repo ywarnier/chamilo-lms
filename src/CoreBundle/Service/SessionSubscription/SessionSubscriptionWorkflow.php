@@ -15,12 +15,12 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SessionCatalogueSubscriptionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Closure;
 use DateTime;
 use DateTimeZone;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use SessionManager;
 
 /**
  * Every change of a subscription request goes through here.
@@ -37,6 +37,7 @@ final class SessionSubscriptionWorkflow
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserRepository $userRepository,
         private readonly SubscriptionRequestNotifier $notifier,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     public function request(User $user, Session $session, bool $termsAccepted = false): SessionSubscriptionRequest
@@ -189,7 +190,7 @@ final class SessionSubscriptionWorkflow
             throw new SubscriptionRequestException($violations);
         }
 
-        if (!SessionManager::subscribeUsersToSession((int) $session->getId(), [(int) $user->getId()], null, false)) {
+        if (!$this->sessionSubscriptions->subscribeStudents((int) $session->getId(), [(int) $user->getId()])) {
             throw SubscriptionRequestException::because('The user could not be subscribed to the session.');
         }
     }

@@ -16,10 +16,12 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SessionCatalogueSubscriptionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
-use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestNotifier;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionEligibilityChecker;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestException;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestNotifier;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestPermissions;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestSettings;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -27,6 +29,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Closure;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class SessionSubscriptionWorkflowTest extends AbstractApiTest
 {
@@ -312,6 +315,27 @@ final class SessionSubscriptionWorkflowTest extends AbstractApiTest
         );
     }
 
+    public function testALearnerCannotEnterARequestableSessionThroughOneOfItsCourses(): void
+    {
+        $this->set('session_subscription_requests_enabled', 'true');
+        $session = $this->requestableSession('Side door', Session::SUBSCRIPTION_REQUEST_ADMIN);
+        $course = $this->createCourse('ssw door '.bin2hex(random_bytes(4)));
+        $session->addCourse($course);
+        $this->getEntityManager()->flush();
+        $learner = $this->createUser('ssw_side_door');
+        self::getContainer()->get('security.token_storage')
+            ->setToken(new UsernamePasswordToken($learner, 'main', $learner->getRoles()))
+        ;
+
+        $result = self::getContainer()->get(CourseSubscriptionWriter::class)->subscribeCurrentUser(
+            (int) $course->getId(),
+            sessionId: (int) $session->getId(),
+        );
+
+        self::assertFalse($result->done);
+        self::assertFalse($session->hasUserInSession($learner, Session::STUDENT));
+    }
+
     private function requestSettings(): SubscriptionRequestSettings
     {
         return new SubscriptionRequestSettings(self::getContainer()->get(SettingsManager::class));
@@ -339,6 +363,7 @@ final class SessionSubscriptionWorkflowTest extends AbstractApiTest
             $container->get(AccessUrlHelper::class),
             $users,
             $container->get(SubscriptionRequestNotifier::class),
+            $container->get(SessionSubscriptionWriter::class),
         );
     }
 }
