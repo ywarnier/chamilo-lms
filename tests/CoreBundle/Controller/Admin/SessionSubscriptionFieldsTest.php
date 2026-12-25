@@ -51,6 +51,16 @@ final class SessionSubscriptionFieldsTest extends WebTestCase
         self::assertSame(99.5, $session->getCost());
         self::assertSame('Accept me', $session->getSubscriptionTerms());
         self::assertSame($induction->getId(), $session->getInductionSession()?->getId());
+
+        // The picker's search, on both forms, and the edit form that shows the saved choice.
+        foreach (['/admin/session-add-search-data', '/admin/session-edit-search-data/'.$session->getId()] as $search) {
+            $client->request('GET', $search.'?type=induction&q=ssf');
+            self::assertResponseIsSuccessful();
+            self::assertStringContainsString($induction->getTitle(), (string) $client->getResponse()->getContent());
+        }
+        $client->request('GET', '/admin/session-edit-data/'.$session->getId());
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString($induction->getTitle(), (string) $client->getResponse()->getContent());
     }
 
     public function testClosedSessionsCannotBeChosenAsInductionAndNothingIsOfferedWhenDisabled(): void
@@ -86,7 +96,8 @@ final class SessionSubscriptionFieldsTest extends WebTestCase
         $source = $this->createSession('ssf source '.bin2hex(random_bytes(4)));
         $source->setSubscriptionRequestMode(Session::SUBSCRIPTION_REQUEST_ADMIN)->setSeats(7)->setCost(15.25);
         $source->setAccessStartDate(null)->setAccessEndDate(null)->setDisplayStartDate(null)->setDisplayEndDate(null)
-            ->setCoachAccessStartDate(null)->setCoachAccessEndDate(null);
+            ->setCoachAccessStartDate(null)->setCoachAccessEndDate(null)
+        ;
         $this->getEntityManager()->flush();
         $client->request('POST', '/admin/session-list-data-action', [
             'action' => 'copy',

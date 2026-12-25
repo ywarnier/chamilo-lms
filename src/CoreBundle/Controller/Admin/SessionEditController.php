@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionForm;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use DateTime;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraFieldValue;
 use InvalidArgumentException;
@@ -134,7 +135,7 @@ final class SessionEditController extends AbstractController
             ->orderBy('s.title', 'ASC')->addOrderBy('s.id', 'ASC')->setMaxResults(50)
         ;
         if ('induction' === $type) {
-            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime());
+            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE);
         }
         if (!api_is_platform_admin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
             $qb->innerJoin('s.users', 'membership')->andWhere('membership.user = :actor AND membership.relationType = :relation')

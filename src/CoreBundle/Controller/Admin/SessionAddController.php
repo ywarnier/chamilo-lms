@@ -19,7 +19,9 @@ use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
 use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionForm;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use DateTime;
 use DateTimeInterface;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -122,7 +124,7 @@ final class SessionAddController extends AbstractController
             ;
         }
         if ('induction' === $type) {
-            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime());
+            $qb->andWhere('s.accessEndDate IS NULL OR s.accessEndDate > :now')->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE);
         }
         $qb->orderBy('templates' === $type && $this->enabled('session.session_model_list_field_ordered_by_id') ? 's.id' : 's.title', 'ASC')
             ->addOrderBy('s.id', 'ASC')

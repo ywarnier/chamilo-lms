@@ -10,7 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
-use Chamilo\CoreBundle\Service\User\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
