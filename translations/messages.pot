@@ -47437,3 +47437,57 @@ msgstr "Rejected by an administrator"
 
 msgid "Session requests"
 msgstr "Session requests"
+
+msgid "Your session subscription request was received"
+msgstr "Your session subscription request was received"
+
+msgid "Your session subscription request was approved"
+msgstr "Your session subscription request was approved"
+
+msgid "Your session subscription request was rejected"
+msgstr "Your session subscription request was rejected"
+
+msgid "Session subscription requests are waiting for your decision"
+msgstr "Session subscription requests are waiting for your decision"
+
+msgid "A session subscription request needs your approval"
+msgstr "A session subscription request needs your approval"
+
+msgid "A session subscription request is waiting for confirmation"
+msgstr "A session subscription request is waiting for confirmation"
+
+msgid "One of your learners asks to be subscribed to a session."
+msgstr "One of your learners asks to be subscribed to a session."
+
+msgid "Approve or reject this request"
+msgstr "Approve or reject this request"
+
+msgid "A session subscription request is waiting for confirmation."
+msgstr "A session subscription request is waiting for confirmation."
+
+msgid "Open the queue"
+msgstr "Open the queue"
+
+msgid "Your request was approved: you are now subscribed to the session."
+msgstr "Your request was approved: you are now subscribed to the session."
+
+msgid "See my requests"
+msgstr "See my requests"
+
+msgid "These session subscription requests are waiting for your decision."
+msgstr "These session subscription requests are waiting for your decision."
+
+msgid "See all pending requests"
+msgstr "See all pending requests"
+
+msgid "Your request was received. You will be told when it is decided on."
+msgstr "Your request was received. You will be told when it is decided on."
+
+msgid "Your request was rejected."
+msgstr "Your request was rejected."
+
+msgid "Session subscription request"
+msgstr "Session subscription request"
+
+msgid "This link is not valid or has expired."
+msgstr "This link is not valid or has expired."

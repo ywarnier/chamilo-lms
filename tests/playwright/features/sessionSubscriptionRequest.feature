@@ -27,6 +27,7 @@ Feature: Session subscription requests
     Given I am a platform administrator
     And I am on "/admin/session-add"
     And I wait very long for the page to be loaded
+    And I wait for the element ".advanced-settings__toggle" to appear
     And I fill in "title" with "E2E subscription request"
     And I wait for the element ".advanced-settings__toggle" to appear
     And I click the ".advanced-settings__toggle:has(.mdi-chevron-right)" element if it is present
@@ -55,6 +56,14 @@ Feature: Session subscription requests
     And I am on "/session-subscription/queue"
     And I wait very long for the page to be loaded
     Then I should not see "E2E subscription request"
+
+  Scenario: The link sent to the student boss opens without logging in
+    Given I am logged as "abaggins"
+    And I am on "/resources/messages"
+    And I follow "A session subscription request needs your approval"
+    When I log out and open the link "/session-subscription/decide/" shown on the page
+    Then I should see "E2E subscription request"
+    And I should see "Approve"
 
   Scenario: The student boss approves
     Given I am a student boss

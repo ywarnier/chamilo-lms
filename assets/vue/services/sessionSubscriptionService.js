@@ -47,6 +47,20 @@ export default {
     return baseService.post(`${BASE}/requests/${id}/boss-decision`, { approve, reason }, {}, requestConfig)
   },
 
+  /** What the link sent to a student boss shows, without logging in. */
+  getByLink({ id, params }) {
+    return baseService.get(`/session-subscription-link-data/${id}`, params, requestConfig)
+  },
+
+  decideByLink({ id, params }, approve, reason) {
+    return baseService.post(
+      `/session-subscription-link-data/${id}`,
+      { approve, reason },
+      {},
+      { ...requestConfig, params },
+    )
+  },
+
   decideAsAdmin(id, approve, reason) {
     return baseService.post(`${BASE}/requests/${id}/decision`, { approve, reason }, {}, requestConfig)
   },

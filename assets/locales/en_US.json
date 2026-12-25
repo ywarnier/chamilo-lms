@@ -6462,5 +6462,7 @@
   "Rejected by the student boss": "Rejected by the student boss",
   "Rejected by an administrator": "Rejected by an administrator",
   "Approved": "Approved",
-  "Session requests": "Session requests"
+  "Session requests": "Session requests",
+  "Session subscription request": "Session subscription request",
+  "This link is not valid or has expired.": "This link is not valid or has expired."
 }

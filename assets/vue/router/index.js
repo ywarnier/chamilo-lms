@@ -671,6 +671,12 @@ const router = createRouter({
     socialNetworkRoutes,
     catalogue,
     sessionSubscription,
+    {
+      // Outside the module above: the signed link of a student boss needs no login.
+      path: "/session-subscription/decide/:id(\\d+)",
+      name: "SessionSubscriptionDecision",
+      component: () => import("../views/sessionsubscription/SubscriptionDecision.vue"),
+    },
     adminRoutes,
     courseRoutes,
     documents,

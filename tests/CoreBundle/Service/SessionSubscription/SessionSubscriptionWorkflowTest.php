@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\SessionCatalogueSubscriptionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionSubscriptionRequestRepository;
 use Chamilo\CoreBundle\Service\SessionSubscription\SessionSubscriptionWorkflow;
+use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestNotifier;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionEligibilityChecker;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestException;
 use Chamilo\CoreBundle\Service\SessionSubscription\SubscriptionRequestPermissions;
@@ -337,6 +338,7 @@ final class SessionSubscriptionWorkflowTest extends AbstractApiTest
             $this->catalogue(),
             $container->get(AccessUrlHelper::class),
             $users,
+            $container->get(SubscriptionRequestNotifier::class),
         );
     }
 }

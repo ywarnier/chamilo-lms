@@ -36,6 +36,7 @@ final class SessionSubscriptionWorkflow
         private readonly SessionCatalogueSubscriptionHelper $catalogueHelper,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserRepository $userRepository,
+        private readonly SubscriptionRequestNotifier $notifier,
     ) {}
 
     public function request(User $user, Session $session, bool $termsAccepted = false): SessionSubscriptionRequest
@@ -59,7 +60,7 @@ final class SessionSubscriptionWorkflow
             throw SubscriptionRequestException::because('You have to accept the terms first.');
         }
 
-        return $this->transactional(function () use ($user, $session, $accessUrl, $terms): SessionSubscriptionRequest {
+        $created = $this->transactional(function () use ($user, $session, $accessUrl, $terms): SessionSubscriptionRequest {
             // One request at a time per learner, so two of them cannot both pass the rules.
             $this->em->lock($user, LockMode::PESSIMISTIC_WRITE);
 
@@ -85,6 +86,9 @@ final class SessionSubscriptionWorkflow
 
             return $request;
         });
+        $this->notifier->requested($created);
+
+        return $created;
     }
 
     public function cancel(SessionSubscriptionRequest $request, User $user): void
@@ -112,6 +116,13 @@ final class SessionSubscriptionWorkflow
             $request->decideAsBoss($boss, $approve, $this->cleanReason($reason));
             $this->em->flush();
         });
+
+        if ($approve) {
+            $this->notifier->bossApproved($request);
+
+            return;
+        }
+        $this->notifier->decided($request);
     }
 
     public function decideAsAdmin(SessionSubscriptionRequest $request, User $admin, bool $approve, ?string $reason = null): void
@@ -133,6 +144,7 @@ final class SessionSubscriptionWorkflow
             $request->decideAsAdmin($admin, $approve, $this->cleanReason($reason));
             $this->em->flush();
         });
+        $this->notifier->decided($request);
     }
 
     public function countTakenSeats(Session $session): int
