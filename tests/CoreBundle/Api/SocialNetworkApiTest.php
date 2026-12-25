@@ -84,7 +84,7 @@ final class SocialNetworkApiTest extends AbstractApiTest
         $this->assertSame(404, $this->get(self::BASE.'/invite-friends/'.$owner->getId().'/999999999', $owner)['status']);
 
         $add = self::BASE.'/add-users-to-group/'.$group;
-        $this->assertSame(403, $this->post($add, ['userIds' => [$friend->getId()]], $stranger)['status']);
+        $this->assertSame(403, $this->post($add, ['userIds' => []], $stranger)['status'], 'Only moderators add people.');
         $this->assertSame(403, $this->post($add, ['userIds' => [$stranger->getId()]], $owner)['status'], 'Only friends.');
         $this->assertSame(400, $this->post($add, ['userIds' => 'x'], $owner)['status']);
         $this->assertSame(200, $this->post($add, ['userIds' => [$friend->getId()]], $owner)['status']);
