@@ -20691,7 +20691,7 @@ msgid "Send mail notification to students to inform of subscription"
 msgstr "Send mail notification to students to inform of subscription"
 
 msgid "Send an email when a user being subscribed to session"
-msgstr "Send an email when a user being subscribed to session"
+msgstr "Send an email to users when they are subscribed to a session"
 
 msgid "Select date"
 msgstr "Select date"

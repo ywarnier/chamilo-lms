@@ -5499,7 +5499,7 @@
     "Notify subscription of user to student boss": "Notify subscription of user to student boss",
     "Parent session": "Parent session",
     "Read only": "Read only",
-    "Send an email when a user being subscribed to session": "Send an email when a user being subscribed to session",
+    "Send an email when a user being subscribed to session": "Send an email to users when they are subscribed to a session",
     "Session created, but the image could not be saved.": "Session created, but the image could not be saved.",
     "Session creation may have completed. Check the session list before retrying.": "Session creation may have completed. Check the session list before retrying.",
     "Session duration": "Session duration",
