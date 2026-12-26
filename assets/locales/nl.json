@@ -6438,5 +6438,12 @@
     "Ticket details": "Ticketgegevens",
     "Create new group(s)": "Nieuwe groep(en) aanmaken",
     "Groups overview": "Overzicht van alle groepen",
-    "Changes": "Veranderingen"
+    "Changes": "Veranderingen",
+    "Add as simple user": "Voeg een eenvoudige gebruiker toe",
+    "Add as moderator": "Toevoegen als leider",
+    "Deny access": "Toegang verbieden",
+    "There are no users in the waiting list": "Er zijn geen gebruikers in de wachtlijst",
+    "The user has been deleted": "De gebruiker is verwijderd.",
+    "User updated to moderator": "Gebruiker gepromoveerd naar leider",
+    "You already sent an invitation": "U hebt reeds een uitnodiging verzonden"
 }

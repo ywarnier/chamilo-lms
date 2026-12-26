@@ -6438,5 +6438,12 @@
     "Ticket details": "Bi\u013cetes deta\u013cas",
     "Create new group(s)": "Izveidot jaunu grupu(as)",
     "Groups overview": "Grupas p\u0101rskats",
-    "Changes": "Izmai\u0146as"
+    "Changes": "Izmai\u0146as",
+    "Add as simple user": "Pievienot, kā vienkāršu lietotāju",
+    "Add as moderator": "Pievienot, kā moderatoru",
+    "Deny access": "Liegt piekļuvi",
+    "There are no users in the waiting list": "Gaidīšanas sarakstā Lietotāju nav.",
+    "The user has been deleted": "Lietotājs tika izdzēsts",
+    "User updated to moderator": "Lietotājs iecelts par moderatoru",
+    "You already sent an invitation": "Jūs jau nosūtījāt ielūgumu"
 }

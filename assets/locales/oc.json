@@ -6438,5 +6438,12 @@
     "Ticket details": "Detalhs del bilhet",
     "Create new group(s)": "Crear nov\u00e8l(s) grup(s)",
     "Groups overview": "Vision d'ensemble dels gropes",
-    "Changes": "Cambiaments"
+    "Changes": "Cambiaments",
+    "Add as simple user": "Apondre coma utilizaire simple",
+    "Add as moderator": "Apondre coma moderator",
+    "Deny access": "Refusar l'access",
+    "There are no users in the waiting list": "Cap d'utilizaire dins la lista d'atenta",
+    "The user has been deleted": "L'utilizaire es estat suprimit",
+    "User updated to moderator": "Utilizaire mesmatz en moderator",
+    "You already sent an invitation": "Avètz ja enviat una invitacion"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Uppl\u00fdsingar um m\u00e1l",
     "Create new group(s)": "B\u00faa til n\u00fdja h\u00f3p(a)",
     "Groups overview": "Yfirlit h\u00f3pa",
-    "Changes": "Breytingar"
+    "Changes": "Breytingar",
+    "Add as simple user": "Bæta við sem venjulegum notanda",
+    "Add as moderator": "Bæta við sem umsjónarmann",
+    "Deny access": "Hafna aðgangi",
+    "There are no users in the waiting list": "Engir notendur á biðlista",
+    "The user has been deleted": "Notandinn hefur verið eytt",
+    "User updated to moderator": "Notandi uppfærður í umsjónarmann",
+    "You already sent an invitation": "Þú hefur þegar sent boð"
 }

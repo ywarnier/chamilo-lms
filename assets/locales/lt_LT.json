@@ -6438,5 +6438,12 @@
     "Ticket details": "Bilieto detal\u0117s",
     "Create new group(s)": "Sukurti nauj\u0105 grup\u0119(es)",
     "Groups overview": "Grup\u0117s per\u017ei\u016bra",
-    "Changes": "Pakeitimai"
+    "Changes": "Pakeitimai",
+    "Add as simple user": "Pridėti kaip paprastą vartotoją",
+    "Add as moderator": "Pridėti kaip moderatorių",
+    "Deny access": "Uždrausti prieigą",
+    "There are no users in the waiting list": "Laukiančiųjų sąraše nėra vartotojų",
+    "The user has been deleted": "Vartotojas ištrintas",
+    "User updated to moderator": "Vartotojas atnaujintas į moderatorių",
+    "You already sent an invitation": "Jūs jau išsiuntėte kvietimą"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Faahfaahinta tikishada",
     "Create new group(s)": "Abuur koox(da) cusub",
     "Groups overview": "Muuqaalka guud ee kooxaha",
-    "Changes": "Beddelo"
+    "Changes": "Beddelo",
+    "Add as simple user": "Ku dar isticmaale fudud",
+    "Add as moderator": "Ku dar dabbaylaha",
+    "Deny access": "Diid gelitaanka",
+    "There are no users in the waiting list": "Ma jiraan isticmaale ku jira liiska sugaya",
+    "The user has been deleted": "Isticmaaleha waa la tirtiray",
+    "User updated to moderator": "Isticmaalaha loo cusboonaysiiyay dabbaylaha",
+    "You already sent an invitation": "Horeba waxaad dirtay casuumad"
 }

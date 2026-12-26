@@ -6438,5 +6438,12 @@
     "Ticket details": "\u101c\u1000\u103a\u1019\u103e\u1010\u103a\u1021\u101e\u1031\u1038\u1005\u102d\u1010\u103a",
     "Create new group(s)": "\u1021\u102f\u1015\u103a\u1005\u102f\u1021\u101e\u1005\u103a(\u1019\u103b\u102c\u1038) \u1016\u1014\u103a\u1010\u102e\u1038\u1015\u102b",
     "Groups overview": "\u1021\u102f\u1015\u103a\u1005\u102f\u1019\u103b\u102c\u1038\u1001\u103c\u102f\u1036\u1004\u102f\u1036\u101e\u102f\u1036\u1038\u101e\u1015\u103a\u1001\u103b\u1000\u103a",
-    "Changes": "\u1015\u103c\u1031\u102c\u1004\u103a\u1038\u101c\u1032\u1019\u103e\u102f\u1019\u103b\u102c\u1038"
+    "Changes": "\u1015\u103c\u1031\u102c\u1004\u103a\u1038\u101c\u1032\u1019\u103e\u102f\u1019\u103b\u102c\u1038",
+    "Add as simple user": "ရိုးရှင်းသောအသုံးပြုသူအဖြစ် ထည့်သွင်းပါ",
+    "Add as moderator": "စီမံသူအဖြစ် ထည့်သွင်းပါ",
+    "Deny access": "ဝင်ရောက်ခွင့်ငြင်းပယ်ပါ",
+    "There are no users in the waiting list": "စောင့်ဆိုင်းစာရင်းတွင် အသုံးပြုသူများ မရှိပါ",
+    "The user has been deleted": "အသုံးပြုသူကို ဖျက်လိုက်ပြီးဖြစ်သည်",
+    "User updated to moderator": "အသုံးပြုသူကို စီမံသူအဖြစ် အပ်ဒိတ်လုပ်ပြီးဖြစ်သည်",
+    "You already sent an invitation": "သင်သည် ဖိတ်ကြားချက်တစ်ခု ပေးပို့ပြီးဖြစ်သည်"
 }

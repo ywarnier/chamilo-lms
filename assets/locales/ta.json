@@ -6438,5 +6438,12 @@
     "Ticket details": "\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bc6\u0b9f\u0bcd \u0bb5\u0bbf\u0bb5\u0bb0\u0b99\u0bcd\u0b95\u0bb3\u0bcd",
     "Create new group(s)": "\u0baa\u0bc1\u0ba4\u0bbf\u0baf \u0b95\u0bc1\u0bb4\u0bc1(\u0b95\u0bb3\u0bc8) \u0b89\u0bb0\u0bc1\u0bb5\u0bbe\u0b95\u0bcd\u0b95\u0bc1",
     "Groups overview": "\u0b95\u0bc1\u0bb4\u0bc1\u0b95\u0bcd\u0b95\u0bb3\u0bcd \u0b95\u0ba3\u0bcd\u0ba3\u0bcb\u0b9f\u0bcd\u0b9f\u0bae\u0bcd",
-    "Changes": "\u0bae\u0bbe\u0bb1\u0bcd\u0bb1\u0b99\u0bcd\u0b95\u0bb3\u0bcd"
+    "Changes": "\u0bae\u0bbe\u0bb1\u0bcd\u0bb1\u0b99\u0bcd\u0b95\u0bb3\u0bcd",
+    "Add as simple user": "எளிய பயனராகச் சேர்க்கவும்",
+    "Add as moderator": "நடுவராக சேர்க்கவும்",
+    "Deny access": "அணுகலை மறுக்கவும்",
+    "There are no users in the waiting list": "காத்திருக்கும் பட்டியலில் பயனர்கள் இல்லை",
+    "The user has been deleted": "பயனர் நீக்கப்பட்டார்",
+    "User updated to moderator": "பயனர் நடுவராக புதுப்பிக்கப்பட்டார்",
+    "You already sent an invitation": "நீங்கள் ஏற்கனவே அழைப்பை அனுப்பியுள்ளீர்கள்"
 }

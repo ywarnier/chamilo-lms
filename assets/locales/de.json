@@ -6440,5 +6440,12 @@
     "Ticket details": "Ticketdetails",
     "Create new group(s)": "Neue Gruppe(n) erstellen",
     "Groups overview": "\u00dcbersicht der Gruppen",
-    "Changes": "\u00c4nderungen"
+    "Changes": "\u00c4nderungen",
+    "Add as simple user": "Als einfachen Benutzer hinzufügen",
+    "Add as moderator": "Als Moderator hinzufügen",
+    "Deny access": "Zugriff sperren",
+    "There are no users in the waiting list": "Es gibt keinen Benutzer auf der Warteliste",
+    "The user has been deleted": "Benutzer wurde gelöscht",
+    "User updated to moderator": "Benutzer zum Moderator gemacht",
+    "You already sent an invitation": "Sie haben schon eine Einladung versendet"
 }

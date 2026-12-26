@@ -6438,5 +6438,12 @@
     "Ticket details": "Tiketaren xehetasunak",
     "Create new group(s)": "Sortu taldea(k)",
     "Groups overview": "Taldeen aurrebista",
-    "Changes": "Aldaketak"
+    "Changes": "Aldaketak",
+    "Add as simple user": "Gehitu erabiltzaile arrunt gisa",
+    "Add as moderator": "Gehitu moderatzaile gisa",
+    "Deny access": "Ukatu sarbidea",
+    "There are no users in the waiting list": "Ez dago erabiltzailerik itxarote zerrendan",
+    "The user has been deleted": "Erabiltzailea kendu da",
+    "User updated to moderator": "Erabiltzailea moderatzaile bihurtu da",
+    "You already sent an invitation": "Lehen bidali zenuen gonbite bat"
 }

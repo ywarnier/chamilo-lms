@@ -6438,5 +6438,12 @@
     "Ticket details": "Detalles del tiquete",
     "Create new group(s)": "Crear grupos",
     "Groups overview": "Resume de grupos",
-    "Changes": "Cambeos"
+    "Changes": "Cambeos",
+    "Add as simple user": "Amestar como un usuariu normal",
+    "Add as moderator": "Amestar como moderador",
+    "Deny access": "Torgar la entrada",
+    "There are no users in the waiting list": "Nun hai usuarios nel llistáu d'espera",
+    "The user has been deleted": "Los usuarios seleicionaos esborrárense",
+    "User updated to moderator": "Usuariu cambiáu a moderador",
+    "You already sent an invitation": "Usté yá unvió una invitación"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "\u099f\u09bf\u0995\u09c7\u099f\u09c7\u09b0 \u09ac\u09bf\u09ac\u09b0\u09a3",
     "Create new group(s)": "\u09a8\u09a4\u09c1\u09a8 \u0997\u09cd\u09b0\u09c1\u09aa(\u0997\u09c1\u09b2\u09bf) \u09a4\u09c8\u09b0\u09bf \u0995\u09b0\u09c1\u09a8",
     "Groups overview": "\u0997\u09cd\u09b0\u09c1\u09aa\u09c7\u09b0 \u09b8\u09be\u09b0\u09be\u0982\u09b6",
-    "Changes": "\u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09a8"
+    "Changes": "\u09aa\u09b0\u09bf\u09ac\u09b0\u09cd\u09a4\u09a8",
+    "Add as simple user": "সাধারণ ব্যবহারকারী হিসেবে যোগ করুন",
+    "Add as moderator": "মডারেটর হিসেবে যোগ করুন",
+    "Deny access": "অ্যাক্সেস প্রত্যাখ্যান করুন",
+    "There are no users in the waiting list": "অপেক্ষমাণ তালিকায় কোন ব্যবহারকারী নেই",
+    "The user has been deleted": "ব্যবহারকারী মুছে ফেলা হয়েছে",
+    "User updated to moderator": "ব্যবহারকারীকে মডারেটর হিসেবে আপডেট করা হয়েছে",
+    "You already sent an invitation": "আপনি ইতিমধ্যে একটি আমন্ত্রণ পাঠিয়েছেন"
 }

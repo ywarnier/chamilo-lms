@@ -6438,5 +6438,12 @@
     "Ticket details": "Butiran tiket",
     "Create new group(s)": "Bina kumpulan baru",
     "Groups overview": "Gambaran kumpulan",
-    "Changes": "Perubahan"
+    "Changes": "Perubahan",
+    "Add as simple user": "Tambah sebagai pengguna biasa",
+    "Add as moderator": "Tambah sebagai pentadbir",
+    "Deny access": "Tolak akses",
+    "There are no users in the waiting list": "Tiada pengguna dalam senarai menunggu",
+    "The user has been deleted": "Pengguna telah dipadam",
+    "User updated to moderator": "Pengguna dikemas kini kepada pentadbir",
+    "You already sent an invitation": "Anda sudah hantar jemputan"
 }

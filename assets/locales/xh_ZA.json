@@ -6438,5 +6438,12 @@
     "Ticket details": "Iinkcukacha zetikiti",
     "Create new group(s)": "Yila qela(ama) qela(ama) ezintsha",
     "Groups overview": "Uhlolo lwamaqela",
-    "Changes": "Utshintsho"
+    "Changes": "Utshintsho",
+    "Add as simple user": "Yongeza njengomsebenzisi olula",
+    "Add as moderator": "Faka njengomlawuli",
+    "Deny access": "Gweba ukufikelela",
+    "There are no users in the waiting list": "Akukho basebenzisi kuluhlu lokulinda",
+    "The user has been deleted": "Umsebenzisi ususiwe",
+    "User updated to moderator": "Umsebenzisi uphuculwe waba ngumlawuli",
+    "You already sent an invitation": "Usele uyithumele isimenya"
 }

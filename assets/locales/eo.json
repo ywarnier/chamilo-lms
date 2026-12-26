@@ -6438,5 +6438,12 @@
     "Ticket details": "Detaloj de tiketo",
     "Create new group(s)": "Krei nova(j)n grupo(j)n",
     "Groups overview": "Grupa superrigardo",
-    "Changes": "\u015can\u011doj"
+    "Changes": "\u015can\u011doj",
+    "Add as simple user": "Aldoni kiel simplan uzanton",
+    "Add as moderator": "Aldoni kiel moderanton",
+    "Deny access": "Refuzi aliron",
+    "There are no users in the waiting list": "Neniu uzanto en la atendlisto",
+    "The user has been deleted": "La uzulo estas forigita",
+    "User updated to moderator": "Uzanto ĝisdatigita al moderanto",
+    "You already sent an invitation": "Vi jam sendis inviton"
 }

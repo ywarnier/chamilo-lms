@@ -6438,5 +6438,12 @@
     "Ticket details": "Podrobnosti tiketu",
     "Create new group(s)": "Vytvo\u0159it novou skupinu(iny)",
     "Groups overview": "P\u0159ehled skupin",
-    "Changes": "Zm\u011bny"
+    "Changes": "Zm\u011bny",
+    "Add as simple user": "Přidat jako jednoduchého uživatele",
+    "Add as moderator": "Přidat jako moderátora",
+    "Deny access": "Odepřít přístup",
+    "There are no users in the waiting list": "V seznamu čekajících nejsou žádní uživatelé",
+    "The user has been deleted": "Uživatel byl smazán",
+    "User updated to moderator": "Uživatel aktualizován na moderátora",
+    "You already sent an invitation": "Už jste pozvání odeslali"
 }

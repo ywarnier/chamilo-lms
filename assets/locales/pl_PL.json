@@ -6438,5 +6438,12 @@
     "Ticket details": "Szczeg\u00f3\u0142y zg\u0142oszenia",
     "Create new group(s)": "Utw\u00f3rz now\u0105 grup\u0119(y)",
     "Groups overview": "Przegl\u0105d grup",
-    "Changes": "Zmiany"
+    "Changes": "Zmiany",
+    "Add as simple user": "Dodaj jako zwykłego użytkownika",
+    "Add as moderator": "Dodaj jako moderatora",
+    "Deny access": "Odmowa dostępu",
+    "There are no users in the waiting list": "Brak użytkowników na liście oczekujących",
+    "The user has been deleted": "Użytkownik został usunięty",
+    "User updated to moderator": "Użytkownik mianowany moderatorem",
+    "You already sent an invitation": "Już wysłałeś zaproszenie"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Detalii tichet",
     "Create new group(s)": "Creaza grup/grupuri noi",
     "Groups overview": "Detalii despre grup",
-    "Changes": "Schimbari"
+    "Changes": "Schimbari",
+    "Add as simple user": "Adaugati ca uzuar basic",
+    "Add as moderator": "Adaugati ca moderator",
+    "Deny access": "Respinsa intrarea",
+    "There are no users in the waiting list": "Nu sunt uzuari in lista de asteptare",
+    "The user has been deleted": "Uzuarii selecctionati au fost eliminati din grup",
+    "User updated to moderator": "Uzuar modificat in moderator",
+    "You already sent an invitation": "Am trimis deja o invitatie"
 }

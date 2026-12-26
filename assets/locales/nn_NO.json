@@ -6438,5 +6438,12 @@
     "Ticket details": "Billettdetaljar",
     "Create new group(s)": "Opprett nye gruppe(r)",
     "Groups overview": "Gruppeoversikt",
-    "Changes": "Endringar"
+    "Changes": "Endringar",
+    "Add as simple user": "Legg til som enkel brukar",
+    "Add as moderator": "Legg til som moderator",
+    "Deny access": "Nek tilgang",
+    "There are no users in the waiting list": "Det er ingen brukarar på ventelista",
+    "The user has been deleted": "Brukeren ble slettet",
+    "User updated to moderator": "Brukar oppdatert til moderator",
+    "You already sent an invitation": "Du har allereie sendt ein invitasjon"
 }

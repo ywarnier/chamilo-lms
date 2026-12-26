@@ -6438,5 +6438,12 @@
     "Ticket details": "Biljett detaljer",
     "Create new group(s)": "Skapa ny(a) grupp(er)",
     "Groups overview": "Grupp \u00f6versikt",
-    "Changes": "\u00c4ndringar"
+    "Changes": "\u00c4ndringar",
+    "Add as simple user": "Lägg till som enkel användare",
+    "Add as moderator": "Lägg till som moderator",
+    "Deny access": "Neka åtkomst",
+    "There are no users in the waiting list": "Det finns inga användare på väntelistan",
+    "The user has been deleted": "Användaren är raderad",
+    "User updated to moderator": "Användare uppdaterad till moderator",
+    "You already sent an invitation": "Du har redan skickat en inbjudan"
 }

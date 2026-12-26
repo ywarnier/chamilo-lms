@@ -6438,5 +6438,12 @@
     "Ticket details": "\u0414\u0435\u0442\u0430\u043b\u0456 \u0442\u0456\u043a\u0435\u0442\u0430",
     "Create new group(s)": "\u0421\u0442\u0432\u043e\u0440\u0438\u0442\u0438 \u043d\u043e\u0432\u0443 \u0433\u0440\u0443\u043f\u0443",
     "Groups overview": "\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434 \u0433\u0440\u0443\u043f\u0438",
-    "Changes": "\u0417\u043c\u0456\u043d\u0438"
+    "Changes": "\u0417\u043c\u0456\u043d\u0438",
+    "Add as simple user": "Додати як звичайного користувача",
+    "Add as moderator": "Додати як модератора",
+    "Deny access": "Відмовити в доступі",
+    "There are no users in the waiting list": "У списку очікування немає користувачів",
+    "The user has been deleted": "Користувача видалено",
+    "User updated to moderator": "Користувача оновлено до модератора",
+    "You already sent an invitation": "Ви вже надіслали запрошення"
 }

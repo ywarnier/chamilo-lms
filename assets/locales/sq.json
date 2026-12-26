@@ -6438,5 +6438,12 @@
     "Ticket details": "Detajet e ticket-it",
     "Create new group(s)": "Krijo grup(e) t\u00eb re(ja)",
     "Groups overview": "P\u00ebrmbledhje grupe",
-    "Changes": "Ndryshime"
+    "Changes": "Ndryshime",
+    "Add as simple user": "Shto si përdorues të thjeshtë",
+    "Add as moderator": "Shto si moderator",
+    "Deny access": "Moho aksesin",
+    "There are no users in the waiting list": "Nuk ka përdorues në listën e pritjes",
+    "The user has been deleted": "Përdoruesi është fshirë",
+    "User updated to moderator": "Përdoruesi u përditësua në moderator",
+    "You already sent an invitation": "Ju keni dërguar tashmë një ftesë"
 }

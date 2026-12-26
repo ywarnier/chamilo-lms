@@ -6440,5 +6440,12 @@
     "Ticket details": "D\u00e9tails du ticket",
     "Create new group(s)": "Cr\u00e9er nouveau(x) groupe(s)",
     "Groups overview": "Aper\u00e7u du groupe",
-    "Changes": "Modifications"
+    "Changes": "Modifications",
+    "Add as simple user": "Ajouter comme simple utilisateur",
+    "Add as moderator": "Ajouter comme modérateur",
+    "Deny access": "Refuser l'accès",
+    "There are no users in the waiting list": "Il n'y a pas d'utilisateurs dans la liste d'attente",
+    "The user has been deleted": "L'utilisateur a été supprimé",
+    "User updated to moderator": "Utilisateur modifié comme modérateur",
+    "You already sent an invitation": "Vous avez déjà envoyé une invitation"
 }

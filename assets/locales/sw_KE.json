@@ -6438,5 +6438,12 @@
     "Ticket details": "Maelezo ya tiketi",
     "Create new group(s)": "Unda kikundi(kundi) kipya",
     "Groups overview": "Muhtasari wa vikundi",
-    "Changes": "Mabadiliko"
+    "Changes": "Mabadiliko",
+    "Add as simple user": "Ongeza kama mtumiaji rahisi",
+    "Add as moderator": "Ongeza kama msimamizi",
+    "Deny access": "Kataa ufikiaji",
+    "There are no users in the waiting list": "Hakuna watumiaji katika orodha ya kusubiri",
+    "The user has been deleted": "Mtumiaji amefutwa",
+    "User updated to moderator": "Mtumiaji amebadilishwa kuwa msimamizi",
+    "You already sent an invitation": "Umetuma mwaliko tayari"
 }

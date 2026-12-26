@@ -6438,5 +6438,12 @@
     "Ticket details": "Tiket willakuykuna",
     "Create new group(s)": "Kamay hu\u00f1usqakunata",
     "Groups overview": "Hu\u00f1usqakunamanta yapakusqan",
-    "Changes": "t'ijraykuna"
+    "Changes": "t'ijraykuna",
+    "Add as simple user": "Ruraq sarta qillqay",
+    "Add as moderator": "Kamachirqan kaspaq kuska",
+    "Deny access": "Mana ruraq sarta",
+    "There are no users in the waiting list": "Manam kaypi suyakuna kanchu",
+    "The user has been deleted": "Haykuqmasi ajllasqaqa pichasqañan",
+    "User updated to moderator": "Kamachiqman puñurisqa",
+    "You already sent an invitation": "Kallpachasqaku imayna invitación"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Billettuppl\u00fdsingar",
     "Create new group(s)": "Stovna n\u00fdggja(n) flokk(ar)",
     "Groups overview": "Yvirlit yvir b\u00f3lkar",
-    "Changes": "Broytingar"
+    "Changes": "Broytingar",
+    "Add as simple user": "Legg afturat sum vanligur brúkari",
+    "Add as moderator": "Legg afturat sum stjórara",
+    "Deny access": "Nekta atgongu",
+    "There are no users in the waiting list": "Ongir brúkarar á biðiliistanum",
+    "The user has been deleted": "Brúkarin er slettur",
+    "User updated to moderator": "Brúkari dagførdur til stjórnari",
+    "You already sent an invitation": "Tú hevur longu sent eitt boð"
 }

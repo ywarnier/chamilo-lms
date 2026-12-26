@@ -6438,5 +6438,12 @@
     "Ticket details": "Talep detaylar\u0131",
     "Create new group(s)": "Yeni grup(lar) yarat",
     "Groups overview": "Grup g\u00f6r\u00fcn\u00fc\u015f\u00fc",
-    "Changes": "De\u011fi\u015fiklikler"
+    "Changes": "De\u011fi\u015fiklikler",
+    "Add as simple user": "Basit kullanıcı olarak ekle",
+    "Add as moderator": "Moderatör olarak ekle",
+    "Deny access": "Erişimi reddet",
+    "There are no users in the waiting list": "Bekleme listesinde kullanıcı yok",
+    "The user has been deleted": "Kullanıcı silindi",
+    "User updated to moderator": "Kullanıcı moderatör olarak güncellendi",
+    "You already sent an invitation": "Zaten bir davet gönderdiniz"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Sonra\u00ed an tic\u00e9id",
     "Create new group(s)": "Cruthaigh gr\u00fapa(\u00ed) nua",
     "Groups overview": "Forbhreathn\u00fa gr\u00fapa\u00ed",
-    "Changes": "Athruithe"
+    "Changes": "Athruithe",
+    "Add as simple user": "Cuir leis mar úsáideoir simplí",
+    "Add as moderator": "Cuir mar mhodhnóir",
+    "Deny access": "Diúltaigh rochtain",
+    "There are no users in the waiting list": "Níl aon úsáideoirí ar an liosta feithimh",
+    "The user has been deleted": "Scriosadh an túsáideoir",
+    "User updated to moderator": "Úsáideoir nuashonraithe go modhnóir",
+    "You already sent an invitation": "Sheol tú cuireadh cheana féin"
 }

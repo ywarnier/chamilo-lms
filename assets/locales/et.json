@@ -6438,5 +6438,12 @@
     "Ticket details": "Pileti \u00fcksikasjad",
     "Create new group(s)": "Loo uus grupp (grupid)",
     "Groups overview": "R\u00fchmade \u00fclevaade",
-    "Changes": "Muudatused"
+    "Changes": "Muudatused",
+    "Add as simple user": "Lisa tavakasutajana",
+    "Add as moderator": "Lisa moderaatoriks",
+    "Deny access": "Keela ligipääs",
+    "There are no users in the waiting list": "Ootenimekirjas pole kasutajaid",
+    "The user has been deleted": "Kasutaja on kustutatud",
+    "User updated to moderator": "Kasutaja muudetud moderaatoriks",
+    "You already sent an invitation": "Oled juba kutse saatnud"
 }

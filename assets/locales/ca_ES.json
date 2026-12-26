@@ -6438,5 +6438,12 @@
     "Ticket details": "Detalls del ticket",
     "Create new group(s)": "Crea nou(s) grup(s)",
     "Groups overview": "Vista del grup",
-    "Changes": "Canvis"
+    "Changes": "Canvis",
+    "Add as simple user": "Afegeix com a usuari simple",
+    "Add as moderator": "Afegeix com moderador",
+    "Deny access": "Denega l'entrada",
+    "There are no users in the waiting list": "No hi ha usuaris a la llista d'espera",
+    "The user has been deleted": "L'usuari ha estat esborrat",
+    "User updated to moderator": "L'usuari ha estat convertit a moderador",
+    "You already sent an invitation": "Ja li heu enviat una invitació"
 }

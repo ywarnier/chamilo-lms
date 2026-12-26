@@ -6438,5 +6438,12 @@
     "Ticket details": "D\u0259st\u0259k m\u00fcraci\u0259tinin t\u0259f\u0259rr\u00fcatlar\u0131",
     "Create new group(s)": "Yeni qruplar yarat",
     "Groups overview": "Qruplara \u00fcmumi bax\u0131\u015f",
-    "Changes": "D\u0259yi\u015fiklikl\u0259r"
+    "Changes": "D\u0259yi\u015fiklikl\u0259r",
+    "Add as simple user": "Adi istifadəçi kimi əlavə et",
+    "Add as moderator": "Moderator kimi əlavə et",
+    "Deny access": "Girişi rədd et",
+    "There are no users in the waiting list": "Gözləmə siyahısında istifadəçi yoxdur",
+    "The user has been deleted": "İstifadəçi silindi",
+    "User updated to moderator": "İstifadəçinin rolu moderatora dəyişdirildi",
+    "You already sent an invitation": "Artıq dəvət göndərmisiniz"
 }

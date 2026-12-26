@@ -6438,5 +6438,12 @@
     "Ticket details": "Dettalji tat-ticket",
     "Create new group(s)": "O\u0127loq gruppi \u0121odda",
     "Groups overview": "\u0126arsa \u0121enerali tal-gruppi",
-    "Changes": "Bidliet"
+    "Changes": "Bidliet",
+    "Add as simple user": "Żid bħala utent sempliċi",
+    "Add as moderator": "Żid bħala moderatur",
+    "Deny access": "Ċaħħad l-aċċess",
+    "There are no users in the waiting list": "M'hemm l-ebda utent fil-lista ta' stennija",
+    "The user has been deleted": "L-utent ġie mħassar",
+    "User updated to moderator": "L-utent ġie aġġornat għal moderatur",
+    "You already sent an invitation": "Diġà bgħatt stedina"
 }

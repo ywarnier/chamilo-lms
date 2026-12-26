@@ -6438,5 +6438,12 @@
     "Ticket details": "\u039b\u03b5\u03c0\u03c4\u03bf\u03bc\u03ad\u03c1\u03b5\u03b9\u03b5\u03c2 \u03b5\u03b9\u03c3\u03b9\u03c4\u03b7\u03c1\u03af\u03bf\u03c5",
     "Create new group(s)": "\u0394\u03b7\u03bc\u03b9\u03bf\u03c5\u03c1\u03b3\u03af\u03b1 \u03bd\u03ad\u03b1\u03c2 \u03bf\u03bc\u03ac\u03b4\u03b1\u03c2",
     "Groups overview": "\u0391\u03bd\u03b1\u03c3\u03ba\u03cc\u03c0\u03b7\u03c3\u03b7 \u03bf\u03bc\u03ac\u03b4\u03c9\u03bd",
-    "Changes": "\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2"
+    "Changes": "\u0391\u03bb\u03bb\u03b1\u03b3\u03ad\u03c2",
+    "Add as simple user": "Προσθήκη απλού χρήστη",
+    "Add as moderator": "Προσθήκη ως moderator",
+    "Deny access": "Άρνηση εισόδου",
+    "There are no users in the waiting list": "Δεν υπάρχουν χρήστες στην λίστα αναμονής",
+    "The user has been deleted": "Ο χρήστης διαγράφηκε",
+    "User updated to moderator": "Ο χρήστης είναι πλέον moderator",
+    "You already sent an invitation": "Έχετε στείλει ήδη πρόσκληση"
 }

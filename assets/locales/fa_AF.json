@@ -6438,5 +6438,12 @@
     "Ticket details": "\u062c\u0632\u0626\u06cc\u0627\u062a \u0628\u0644\u06cc\u0637",
     "Create new group(s)": "\u0627\u06cc\u062c\u0627\u062f \u06af\u0631\u0648\u0647(\u0647\u0627\u06cc) \u062c\u062f\u06cc\u062f",
     "Groups overview": "\u0646\u0645\u0627\u06cc \u06a9\u0644\u06cc \u06af\u0631\u0648\u0647\u200c\u0647\u0627",
-    "Changes": "\u062a\u063a\u06cc\u06cc\u0631\u0627\u062a"
+    "Changes": "\u062a\u063a\u06cc\u06cc\u0631\u0627\u062a",
+    "Add as simple user": "به عنوان کاربر ساده اضافه کن",
+    "Add as moderator": "افزودن به عنوان مدیر",
+    "Deny access": "دسترسی را رد کن",
+    "There are no users in the waiting list": "هیچ کاربری در فهرست انتظار نیست",
+    "The user has been deleted": "کاربر حذف شد",
+    "User updated to moderator": "کاربر به مدیر ارتقا یافت",
+    "You already sent an invitation": "شما قبلاً دعوتی ارسال کرده‌اید"
 }

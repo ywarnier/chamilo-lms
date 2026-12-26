@@ -6438,5 +6438,12 @@
     "Ticket details": "\u5de5\u55ae\u8a73\u7d30\u8cc7\u6599",
     "Create new group(s)": "\u65b0\u5efa\u5c0f\u7d44",
     "Groups overview": "\u7d44\u5225\u6982\u89bd",
-    "Changes": "\u8b8a\u66f4"
+    "Changes": "\u8b8a\u66f4",
+    "Add as simple user": "新增為一般使用者",
+    "Add as moderator": "新增為管理員",
+    "Deny access": "拒絕存取",
+    "There are no users in the waiting list": "候補名單中無使用者",
+    "The user has been deleted": "此使用者已被刪除",
+    "User updated to moderator": "使用者已更新為管理員",
+    "You already sent an invitation": "您已經發送過邀請"
 }

@@ -6438,5 +6438,12 @@
     "Ticket details": "Chi ti\u1ebft v\u00e9",
     "Create new group(s)": "T\u1ea1o nh\u00f3m m\u1edbi",
     "Groups overview": "T\u1ed5ng quan nh\u00f3m",
-    "Changes": "Thay \u0111\u1ed5i"
+    "Changes": "Thay \u0111\u1ed5i",
+    "Add as simple user": "Thêm làm người dùng thường",
+    "Add as moderator": "Thêm làm điều hành viên",
+    "Deny access": "Từ chối truy cập",
+    "There are no users in the waiting list": "Không có người dùng nào trong danh sách chờ",
+    "The user has been deleted": "Người dùng đã bị xóa",
+    "User updated to moderator": "Người dùng đã được cập nhật thành điều hành viên",
+    "You already sent an invitation": "Bạn đã gửi lời mời rồi"
 }

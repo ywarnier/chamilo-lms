@@ -6438,5 +6438,12 @@
     "Ticket details": "\u054f\u0578\u0574\u057d\u056b \u0574\u0561\u0576\u0580\u0561\u0574\u0561\u057d\u0576\u0565\u0580",
     "Create new group(s)": "\u0546\u0578\u0580 \u056d\u0578\u0582\u0574\u0562(\u0562)\u0565\u0580 \u057d\u057f\u0565\u0572\u056e\u0565\u056c",
     "Groups overview": "\u053d\u0574\u0562\u0565\u0580\u056b \u0561\u056f\u0576\u0561\u0580\u056f",
-    "Changes": "\u0553\u0578\u0583\u0578\u056d\u0578\u0582\u0569\u0575\u0578\u0582\u0576\u0576\u0565\u0580"
+    "Changes": "\u0553\u0578\u0583\u0578\u056d\u0578\u0582\u0569\u0575\u0578\u0582\u0576\u0576\u0565\u0580",
+    "Add as simple user": "Ավելացնել որպես պարզ օգտատեր",
+    "Add as moderator": "Ավելել որպես մոդերատոր",
+    "Deny access": "Մերժել մուտքը",
+    "There are no users in the waiting list": "Սպասարկոցում օգտատերեր չկան",
+    "The user has been deleted": "Օգտատերը ջնջվել է",
+    "User updated to moderator": "Օգտատերը թարմացվել է որպես մոդերատոր",
+    "You already sent an invitation": "Դուք արդեն ուղարկել եք հրավեր"
 }

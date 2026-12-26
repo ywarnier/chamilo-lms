@@ -6438,5 +6438,12 @@
     "Ticket details": "Dettagjs dal bigl\u00eet",
     "Create new group(s)": "Cri\u00e2 gn\u00fbv grup(s)",
     "Groups overview": "Panorame di grups",
-    "Changes": "Cambiaments"
+    "Changes": "Cambiaments",
+    "Add as simple user": "Zont come utent simpi",
+    "Add as moderator": "Zovâ come moderadôr",
+    "Deny access": "Nieghe acess",
+    "There are no users in the waiting list": "Nò i è nissun utent te liste di atese",
+    "The user has been deleted": "L'utent al è stât eliminât",
+    "User updated to moderator": "Utent agiornant a moderadôr",
+    "You already sent an invitation": "Ti â invià già un invit"
 }

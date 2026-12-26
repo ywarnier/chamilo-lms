@@ -6438,5 +6438,12 @@
     "Ticket details": "\u30c1\u30b1\u30c3\u30c8\u8a73\u7d30",
     "Create new group(s)": "\u65b0\u3057\u3044\u30b0\u30eb\u30fc\u30d7\u3092\u4f5c\u6210",
     "Groups overview": "\u30b0\u30eb\u30fc\u30d7\u306e\u6982\u8981",
-    "Changes": "\u5909\u66f4"
+    "Changes": "\u5909\u66f4",
+    "Add as simple user": "簡易ユーザーとして追加",
+    "Add as moderator": "モデレーターとして追加",
+    "Deny access": "アクセスを拒否",
+    "There are no users in the waiting list": "待機リストにユーザーがいません",
+    "The user has been deleted": "ユーザーが削除されました",
+    "User updated to moderator": "ユーザーがモデレーターに更新されました",
+    "You already sent an invitation": "すでに招待を送信しています"
 }

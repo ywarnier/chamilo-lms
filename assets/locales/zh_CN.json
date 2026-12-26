@@ -6438,5 +6438,12 @@
     "Ticket details": "\u5de5\u5355\u8be6\u60c5",
     "Create new group(s)": "\u65b0\u5efa\u5c0f\u7ec4",
     "Groups overview": "\u67e5\u770b\u5c0f\u7ec4",
-    "Changes": "\u53d8\u66f4"
+    "Changes": "\u53d8\u66f4",
+    "Add as simple user": "添加为普通用户",
+    "Add as moderator": "添加为版主",
+    "Deny access": "拒绝访问",
+    "There are no users in the waiting list": "等待列表中没有用户",
+    "The user has been deleted": "用户已删除",
+    "User updated to moderator": "用户已更新为版主",
+    "You already sent an invitation": "您已经发送过邀请"
 }

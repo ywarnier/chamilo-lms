@@ -6438,5 +6438,12 @@
     "Ticket details": "\ud2f0\ucf13 \uc0c1\uc138 \uc815\ubcf4",
     "Create new group(s)": "\uc0c8 \uadf8\ub8f9 \uc0dd\uc131",
     "Groups overview": "\uadf8\ub8f9 \uac1c\uc694",
-    "Changes": "\ubcc0\uacbd \uc0ac\ud56d"
+    "Changes": "\ubcc0\uacbd \uc0ac\ud56d",
+    "Add as simple user": "일반 사용자로 추가",
+    "Add as moderator": "관리자로 추가",
+    "Deny access": "접근 거부",
+    "There are no users in the waiting list": "대기 목록에 사용자가 없습니다",
+    "The user has been deleted": "사용자가 삭제되었습니다",
+    "User updated to moderator": "사용자가 관리자로 업데이트됨",
+    "You already sent an invitation": "이미 초대를 보냈습니다"
 }

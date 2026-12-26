@@ -6438,5 +6438,12 @@
     "Ticket details": "Jegy r\u00e9szletei",
     "Create new group(s)": "\u00daj csoport(ok) l\u00e9trehoz\u00e1sa",
     "Groups overview": "Csoport \u00e1ttekint\u00e9s",
-    "Changes": "v\u00e1ltoz\u00e1sok"
+    "Changes": "v\u00e1ltoz\u00e1sok",
+    "Add as simple user": "Hozzáadás egyszerű felhasználóként",
+    "Add as moderator": "Hozzáadás moderátorként",
+    "Deny access": "Hozzáférés megtagadása",
+    "There are no users in the waiting list": "Nincsenek felhasználók a várólistán",
+    "The user has been deleted": "A felhasználó törölve lett",
+    "User updated to moderator": "Felhasználó frissítve moderátorrá",
+    "You already sent an invitation": "Már elküldtél egy meghívást"
 }

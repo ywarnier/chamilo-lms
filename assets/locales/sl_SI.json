@@ -6438,5 +6438,12 @@
     "Ticket details": "Podrobnosti zahtevka",
     "Create new group(s)": "Tvorba novih skupin",
     "Groups overview": "Povzetek skupine",
-    "Changes": "Spremembe"
+    "Changes": "Spremembe",
+    "Add as simple user": "Dodaj kot enostavnega (običajnega) uporabnika",
+    "Add as moderator": "Dodaj moderatorja",
+    "Deny access": "Onemogoči dostop",
+    "There are no users in the waiting list": "Trenutno ni uporabnikov na čakalni listi",
+    "The user has been deleted": "Uporabnik je bil odstranjen",
+    "User updated to moderator": "Uporabnik je postal moderator",
+    "You already sent an invitation": "Povabilo ste predhodno že odposlali"
 }

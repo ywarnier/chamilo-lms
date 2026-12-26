@@ -6438,5 +6438,12 @@
     "Ticket details": "Lippun tiedot",
     "Create new group(s)": "Muodosta uusia ryhmi\u00e4",
     "Groups overview": "Ryhmien yleiskatsaus",
-    "Changes": "Muutokset"
+    "Changes": "Muutokset",
+    "Add as simple user": "Lisää tavalliseksi käyttäjäksi",
+    "Add as moderator": "Lisää moderaattoriksi",
+    "Deny access": "Kiellä pääsy",
+    "There are no users in the waiting list": "Odotuslistalla ei ole käyttäjiä",
+    "The user has been deleted": "Käyttäjä on poistettu",
+    "User updated to moderator": "Käyttäjä päivitetty moderaattoriksi",
+    "You already sent an invitation": "Olet jo lähettänyt kutsun"
 }

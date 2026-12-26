@@ -6438,5 +6438,12 @@
     "Ticket details": "Detalles del ticket",
     "Create new group(s)": "Cerar nuevos grupos",
     "Groups overview": "Vista del grupo",
-    "Changes": "Cambios"
+    "Changes": "Cambios",
+    "Add as simple user": "Agregar como usuario simple",
+    "Add as moderator": "Agregar como moderador",
+    "Deny access": "Denegar acceso",
+    "There are no users in the waiting list": "No hay usuarios en la lista de espera",
+    "The user has been deleted": "El usuario ha sido borrado",
+    "User updated to moderator": "Usuario actualizado a moderador",
+    "You already sent an invitation": "Ud. ya ha enviado una invitación"
 }
