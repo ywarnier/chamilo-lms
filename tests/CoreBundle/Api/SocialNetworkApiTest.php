@@ -238,7 +238,7 @@ final class SocialNetworkApiTest extends AbstractApiTest
         $this->assertArrayHasKey('blockButton', $restrictions['data'], json_encode($restrictions['data']));
         $this->setting('profile.show_terms_if_profile_completed', 'true');
         $this->assertTrue($this->get(self::BASE.'/terms-restrictions/'.$user->getId(), $user)['data']['blockButton']);
-        $this->assertSame(404, $this->get(self::BASE.'/terms-restrictions/999999999', $user)['status']);
+        $this->assertSame(403, $this->get(self::BASE.'/terms-restrictions/999999999', $user)['status'], 'Only about oneself.');
     }
 
     public function testAPrivacyRequestIsRecordedForTheOneWhoAsks(): void
