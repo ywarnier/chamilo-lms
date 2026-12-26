@@ -1621,9 +1621,9 @@ HTML;
                     $answerCorrect = $objAnswerTmp->isCorrect($answerId);
                     $windowId = $questionId.'_'.$counterAnswer;
                     if ($answerCorrect) {
-                        $s .= '<div class="droppable-item '.($isVertical ? 'w-full' : '').' flex items-center justify-between p-4 mb-4 bg-gray-200 rounded-md">';
+                        $s .= '<div class="droppable-item '.($isVertical ? 'w-full' : '').' flex items-center justify-between p-4 mb-4 bg-gray-20 rounded-md">';
                         $s .= '<span class="number text-lg font-bold">'.$counterAnswer.'</span>';
-                        $s .= '<div id="drop_'.$windowId.'" class="droppable border-2 border-dashed border-gray-400 p-4 bg-white rounded-md"></div>';
+                        $s .= '<div id="drop_'.$windowId.'" class="droppable border-2 border-dashed border-gray-50 p-4 bg-white rounded-md"></div>';
                         $s .= '</div>';
                         $counterAnswer++;
                     }
@@ -2984,6 +2984,10 @@ HOTSPOT;
                     return $orRule ? 'NOT '.$groupExists('') : 'g.iid IS NULL';
                 }
             }
+            if ('group_id' === $filter->field && 'ne' === $filter->operator && 'group_none' === $filter->value) {
+                // "Not in no group" is "in a group"; comparing the id with the word would make SQL Server refuse it.
+                return $orRule ? $groupExists('') : 'g.iid IS NOT NULL';
+            }
             if ($orRule && 'group_id' === $filter->field) {
                 $inner = GridFilterApplier::predicate($qb, $filter, ['group_id' => 'xg.iid'] + $columns, $parameter);
 
@@ -3022,7 +3026,8 @@ HOTSPOT;
             $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);
         }
         if (!empty($conditions['finished_only'])) {
-            $qb->andWhere('te.status = :finishedStatus')->setParameter('finishedStatus', '');
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $qb->andWhere("te.status = ''");
         }
         if (!empty($conditions['exe_date_after'])) {
             $qb->andWhere('te.exe_date > :exeDateAfter')->setParameter('exeDateAfter', (string) $conditions['exe_date_after']);
@@ -3984,9 +3989,9 @@ EOT;
         ;
         self::restrictToSession($qb, $sessionId, 'IDENTITY(e.session)', 'e.session');
 
-        // The aggregates of the raw query came back as floats (NULL without any attempt).
+        // The aggregates of the raw query came back as floats (NULL without any attempt; Oracle gives that NULL as '').
         return array_map(
-            static fn ($value) => null === $value ? null : (float) $value,
+            static fn ($value) => (null === $value || '' === $value) ? null : (float) $value,
             $qb->getQuery()->getArrayResult()[0] ?? []
         );
     }
@@ -6714,6 +6719,28 @@ EOT;
     }
 
     /**
+     * Tells whether a question is one of those the learner got in an attempt (track_e_exercises row).
+     * Old attempts may have no question list (data_tracking): for them, any question of the test is accepted.
+     */
+    public static function questionBelongsToAttempt(int $questionId, array $attemptInfo): bool
+    {
+        if ($questionId <= 0) {
+            return false;
+        }
+
+        if (!empty($attemptInfo['data_tracking'])) {
+            return in_array($questionId, array_map('intval', explode(',', (string) $attemptInfo['data_tracking'])), true);
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM c_quiz_rel_question WHERE quiz_id = :quiz AND question_id = :question LIMIT 1',
+            ['quiz' => (int) ($attemptInfo['exe_exo_id'] ?? 0), 'question' => $questionId]
+        );
+
+        return false !== $found;
+    }
+
+    /**
      * Same as exerciseBelongsToCourse() for a question category (c_quiz_question_category).
      */
     public static function questionCategoryBelongsToCourse(int $categoryId, int $courseId, ?int $sessionId = null): bool
@@ -7327,6 +7354,19 @@ EOT;
         }
 
         return rtrim(api_get_path(WEB_PATH), '/').'/resources/exercise/'.$nodeId.'/create?'.http_build_query($params);
+    }
+
+    /**
+     * URL of a page of the tests tool in Vue, such as "import/aiken" or "question-categories", for the current course.
+     */
+    public static function buildVueToolUrl(string $page): string
+    {
+        return api_get_path(WEB_PATH).'resources/exercise/'.self::getCourseResourceNodeId((int) api_get_course_int_id())
+            .'/'.$page.'?'.http_build_query([
+                'cid' => (int) api_get_course_int_id(),
+                'sid' => (int) api_get_session_id(),
+                'gid' => (int) api_get_group_id(),
+            ]);
     }
 
     /**

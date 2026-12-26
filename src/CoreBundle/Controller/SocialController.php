@@ -136,6 +136,11 @@ class SocialController extends AbstractController
         UserRepository $userRepo,
         LanguageRepository $languageRepo
     ): JsonResponse {
+        $currentUser = $this->getUser();
+        if (!$currentUser instanceof User || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         if (!$this->isTermsConditionsEnabled($settingsManager)) {
             return $this->json($this->getEmptyTermsResponse('1' === (string) $request->query->get('accepted', '0')));
         }
@@ -341,28 +346,23 @@ class SocialController extends AbstractController
         $legalAcceptType = $version.':'.$languageId.':'.time();
         UserManager::update_extra_field_value($targetUserId, 'legal_accept', $legalAcceptType);
 
-        $bossList = UserManager::getStudentBossList($targetUserId);
-        if (!empty($bossList)) {
-            $bossList = array_column($bossList, 'boss_id');
+        foreach ($userRepo->getStudentBossIds((int) $targetUserId) as $bossId) {
+            $subjectEmail = \sprintf(
+                $translator->trans('User %s signed the agreement.', [], 'messages'),
+                $user->getFullName()
+            );
+            $contentEmail = \sprintf(
+                $translator->trans('User %s signed the agreement the %s.', [], 'messages'),
+                $user->getFullName(),
+                $this->dateTimeHelper->localTimeYmdHis(null, null, 'UTC')
+            );
 
-            foreach ($bossList as $bossId) {
-                $subjectEmail = \sprintf(
-                    $translator->trans('User %s signed the agreement.', [], 'messages'),
-                    $user->getFullName()
-                );
-                $contentEmail = \sprintf(
-                    $translator->trans('User %s signed the agreement the %s.', [], 'messages'),
-                    $user->getFullName(),
-                    $this->dateTimeHelper->localTimeYmdHis(null, null, 'UTC')
-                );
-
-                MessageManager::send_message_simple(
-                    (int) $bossId,
-                    $subjectEmail,
-                    $contentEmail,
-                    $targetUserId
-                );
-            }
+            MessageManager::send_message_simple(
+                $bossId,
+                $subjectEmail,
+                $contentEmail,
+                $targetUserId
+            );
         }
 
         return $this->json([
@@ -1151,7 +1151,13 @@ class SocialController extends AbstractController
                     break;
 
                 case 'deny':
-                    $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    // Declining skips the "members may leave" rule, so it only withdraws a pending invitation or request.
+                    if (\in_array($usergroupRepository->getUserGroupRole((int) $groupId, $userId), [
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
+                        Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
+                    ], true)) {
+                        $usergroupRepository->removeUserFromGroup($userId, $groupId, false);
+                    }
 
                     break;
 
@@ -1433,6 +1439,11 @@ class SocialController extends AbstractController
         TranslatorInterface $translator,
         SettingsManager $settingsManager
     ): JsonResponse {
+        $currentUser = $this->userHelper->getCurrent();
+        if (null === $currentUser || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         /** @var User $user */
         $user = $userRepo->find($userId);
 

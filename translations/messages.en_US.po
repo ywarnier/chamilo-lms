@@ -46270,6 +46270,39 @@ msgstr "Profile is in use."
 msgid "This level is in use."
 msgstr "This level is in use."
 
+msgid "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+msgstr "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+
+msgid "The owner of the schema: this user must already exist."
+msgstr "The owner of the schema: this user must already exist."
+
+msgid "Trust the server certificate (needed when the server signs its own)"
+msgstr "Trust the server certificate (needed when the server signs its own)"
+
+msgid "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+msgstr "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+
+msgid "Service name"
+msgstr "Service name"
+
+msgid "SQL Server (beta)"
+msgstr "SQL Server (beta)"
+
+msgid "Oracle (beta)"
+msgstr "Oracle (beta)"
+
+msgid "The database must be empty: the installation stops if it already contains tables."
+msgstr "The database must be empty: the installation stops if it already contains tables."
+
+msgid "PHP extensions for the database (at least one is required)"
+msgstr "PHP extensions for the database (at least one is required)"
+
+msgid "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+msgstr "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+
+msgid "The installation stops if the database already contains tables: nothing is erased."
+msgstr "The installation stops if the database already contains tables: nothing is erased."
+
 msgid "Disabling a skill also disables its direct child skills."
 msgstr "Disabling a skill also disables its direct child skills."
 
@@ -47327,3 +47360,63 @@ msgstr "Initial content"
 
 msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
 msgstr "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Assign courses to URLs from CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Remove courses from URLs with a CSV file"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Are you sure you want to remove courses from URLs in batch?"
+
+msgid "Back to course assignment page"
+msgstr "Back to course assignment page"
+
+msgid "Remove courses"
+msgstr "Remove courses"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Line %s: missing course code or URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Line %s: course '%s' not found."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Line %s: course '%s' is already assigned to '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Line %s: course '%s' successfully assigned to '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Line %s: course '%s' removed from '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Line %s: no relation found between course and URL."
+
+msgid "Number of terms"
+msgstr "Number of terms"
+
+msgid "Result (edit before import)"
+msgstr "Result (edit before import)"
+
+msgid "Detected terms: %s"
+msgstr "Detected terms: %s"
+
+msgid "Restore default prompt"
+msgstr "Restore default prompt"
+
+msgid "Errors"
+msgstr "Errors"
+
+msgid "Terms"
+msgstr "Terms"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."

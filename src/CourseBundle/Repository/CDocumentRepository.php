@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -28,6 +29,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_HTML5;
@@ -43,8 +45,11 @@ final class CDocumentRepository extends ResourceRepository
      */
     private const LEARNING_PATH_SYSTEM_FOLDERS = ['learning_path', 'Learning paths', 'Learning path'];
 
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
+    ) {
         parent::__construct($registry, CDocument::class);
     }
 
@@ -203,8 +208,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $learningPathFolderTitles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));
@@ -398,7 +403,7 @@ final class CDocumentRepository extends ResourceRepository
         $type = $this->getResourceType();
 
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $node = new ResourceNode();
         $node->setTitle('Documents');
@@ -443,7 +448,7 @@ final class CDocumentRepository extends ResourceRepository
             }
 
             /** @var User|null $user */
-            $user = api_get_user_entity();
+            $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
             $doc = new CDocument();
             $doc->setTitle($folderTitle);
             $doc->setFiletype('folder');
@@ -492,7 +497,7 @@ final class CDocumentRepository extends ResourceRepository
         ?string $filetype = null,
     ): ResourceNode {
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $title = $uploaded->getClientOriginalName();
 
@@ -628,8 +633,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $titles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));
@@ -1317,6 +1322,9 @@ final class CDocumentRepository extends ResourceRepository
         $files = [];
         $published = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
+            // Oracle reads the NULL of IDENTITY() as an empty string.
+            $row['parentId'] = '' === (string) ($row['parentId'] ?? '') ? null : $row['parentId'];
+            $row['fileUrlId'] = '' === (string) ($row['fileUrlId'] ?? '') ? null : $row['fileUrlId'];
             $metadata = $row['fileMetadata'] ?? [];
             if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
                 continue;
@@ -1401,7 +1409,7 @@ final class CDocumentRepository extends ResourceRepository
             $pending = [];
             foreach ($rows as $row) {
                 $id = (int) $row['id'];
-                $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+                $parentId = '' === (string) ($row['parentId'] ?? '') ? null : (int) $row['parentId'];
                 $folders[$id] = [
                     'title' => null === $row['documentId'] ? null : (string) $row['title'],
                     'parentId' => $parentId,

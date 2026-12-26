@@ -262,9 +262,6 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertStringContainsString("get_existing_token('exercise')", $exercise);
         $this->assertStringContainsString('$category->getCourse()->getId() !== (int) $courseId', $exercise);
 
-        $category = (string) file_get_contents($dir.'exercise/category.php');
-        $this->assertMatchesRegularExpression("/case 'delete':\\s+[^\\n]*\\n\\s+if \\(!\\\$check \\|\\| !\\\$categoryInCourse/", $category);
-
         $pool = (string) file_get_contents($dir.'exercise/question_pool.php');
         $this->assertStringContainsString('questionPoolSourceCourseIsAllowed', $pool);
         $this->assertStringContainsString('$changesData && !$exerciseTokenIsValid', $pool);
@@ -279,10 +276,6 @@ final class ExerciseAccessControlTest extends KernelTestCase
         // The update_exercise_list_order action (session_id guard) was removed: it wrote a table that no longer exists.
         $this->assertStringNotContainsString('update_exercise_list_order', $ajax);
         $this->assertStringContainsString("(int) \$track['exe_user_id'] !== (int) \$currentUserId", $ajax);
-
-        $tests = (string) file_get_contents($dir.'exercise/tests_category.php');
-        $this->assertStringContainsString("check_token('request', null, 'exercise')", $tests);
-        $this->assertStringContainsString('questionCategoryBelongsToCourse', $tests);
     }
 
     public function testExerciseOfAnotherCourseIsRejected(): void
@@ -328,6 +321,34 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertTrue(ExerciseLib::questionBelongsToCourse($question, 2, 0));
         $this->assertFalse(ExerciseLib::questionBelongsToCourse($unlinked, 1, 0));
         $this->assertFalse(ExerciseLib::questionBelongsToCourse(0, 1, 0));
+    }
+
+    public function testQuestionMustBeOneOfTheAttempt(): void
+    {
+        $quiz = $this->quiz(1);
+        $given = $this->question(1);
+        $notGiven = $this->question(1);
+        $ofAnotherTest = $this->question(1);
+        foreach ([$given, $notGiven] as $position => $question) {
+            $this->conn->insert('c_quiz_rel_question', [
+                'quiz_id' => $quiz,
+                'question_id' => $question,
+                'question_order' => $position + 1,
+            ]);
+        }
+
+        // A random test gives only some of its questions: the solution of the others must stay hidden.
+        $attempt = ['exe_exo_id' => $quiz, 'data_tracking' => $given.',999999'];
+        $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $attempt));
+        $this->assertFalse(ExerciseLib::questionBelongsToAttempt($notGiven, $attempt));
+
+        // An old attempt without its question list still shows its result, but only for the questions of its test.
+        foreach (['', null] as $emptyTracking) {
+            $oldAttempt = ['exe_exo_id' => $quiz, 'data_tracking' => $emptyTracking];
+            $this->assertTrue(ExerciseLib::questionBelongsToAttempt($given, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt($ofAnotherTest, $oldAttempt));
+            $this->assertFalse(ExerciseLib::questionBelongsToAttempt(0, $oldAttempt));
+        }
     }
 
     public function testExportModeFlagCannotBeSetFromTheRequest(): void

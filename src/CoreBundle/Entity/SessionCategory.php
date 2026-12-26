@@ -23,11 +23,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
-        new Get(),
+        new Get(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER') or is_granted('VIEW', object)"),
         new Put(security: "is_granted('ROLE_ADMIN')"),
         new Patch(security: "is_granted('ROLE_ADMIN')"),
         new Delete(security: "is_granted('ROLE_ADMIN')"),
-        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new GetCollection(security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')"),
         new Post(security: "is_granted('ROLE_ADMIN')"),
     ],
     security: "is_granted('ROLE_USER')",
@@ -131,7 +131,7 @@ class SessionCategory implements Stringable
         return $this->dateEnd;
     }
 
-    public function setDateEnd(DateTime $dateEnd): self
+    public function setDateEnd(?DateTime $dateEnd): self
     {
         $this->dateEnd = $dateEnd;
 
