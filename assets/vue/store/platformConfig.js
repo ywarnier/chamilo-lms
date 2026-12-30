@@ -7,6 +7,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
   const settings = ref([])
   const studentView = ref("teacherview")
   const plugins = ref([])
+  const sisEnabled = ref(false)
   const visualTheme = ref("chamilo")
   // The image at the bottom of the pages of each slot, null when the administrator removed it
   const pageBackgrounds = ref({})
@@ -102,6 +103,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
       settings.value = data.settings
       studentView.value = data.studentview
       plugins.value = data.plugins
+      sisEnabled.value = true === data.sis?.enabled
       allOauth2Providers.value = data.oauth2_providers
       allLdapAuth.value = data.ldap_auth
       allCasAuth.value = data.cas_auth ?? null
@@ -134,6 +136,7 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     settings,
     studentView,
     plugins,
+    sisEnabled,
     initialize,
     getSetting,
     isStudentViewActive,

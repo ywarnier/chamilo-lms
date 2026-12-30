@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo;
 
+use Chamilo\CoreBundle\DependencyInjection\SisExtension;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -35,6 +37,14 @@ class Kernel extends BaseKernel
     public function isInstalled(): bool
     {
         return !empty($this->getContainer()->getParameter('installed'));
+    }
+
+    protected function build(ContainerBuilder $container): void
+    {
+        // Registered here so config/packages/sis.yaml can use the sis: root even
+        // though the SIS is not a separate bundle. Defaults keep it disabled
+        // when the file is missing.
+        $container->registerExtension(new SisExtension());
     }
 
     protected function configureContainer(ContainerConfigurator $container): void

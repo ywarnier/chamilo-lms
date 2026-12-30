@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router"
 import NProgress from "nprogress"
 import adminRoutes from "./admin"
+import sisRoutes from "./sis"
 import sessionAdminRoutes from "./sessionAdmin"
 import courseRoutes from "./course"
 import accountRoutes from "./account"
@@ -740,6 +741,7 @@ const router = createRouter({
     accessUrlRoutes,
     branchRoutes,
     roomRoutes,
+    sisRoutes,
     buycoursesRoutes,
   ],
   scrollBehavior(to, from, savedPosition) {
@@ -848,6 +850,7 @@ router.beforeEach(async (to, from, next) => {
   const wantsSessionAdmin = to.matched.some((record) => record.meta?.requiresSessionAdmin === true)
   const wantsHR = to.matched.some((record) => record.meta?.requiresHR === true)
   const wantsQuestionManager = to.matched.some((record) => record.meta?.requiresQuestionManager === true)
+  const wantsSis = to.matched.some((record) => record.meta?.requiresSis === true)
 
   const mustBeLogged =
     !allowsAnonymousAccess &&
@@ -878,6 +881,12 @@ router.beforeEach(async (to, from, next) => {
   if (mustBeLogged && !securityStore.isAuthenticated) {
     sessionStorage.clear()
     next({ path: "/login", query: { redirect: to.fullPath } })
+
+    return
+  }
+
+  if (wantsSis && true !== usePlatformConfig().sisEnabled) {
+    next({ name: "Home", replace: true })
 
     return
   }

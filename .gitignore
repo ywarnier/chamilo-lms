@@ -29,6 +29,7 @@ var/upload/*
 /config/authentication.yaml
 /config/settings_overrides.yaml
 /config/plugin.yaml
+/config/packages/sis.yaml
 
 /config/packages/prod/
 

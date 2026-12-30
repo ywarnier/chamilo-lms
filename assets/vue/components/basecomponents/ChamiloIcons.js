@@ -203,6 +203,8 @@ export const chamiloIconToClass = {
   "robot": "mdi mdi-robot",
   "compass": "mdi mdi-compass-outline",
   "globe": "mdi mdi-web",
+  "cash-multiple": "mdi mdi-cash-multiple",
+  "calculator": "mdi mdi-calculator-variant-outline",
   "notification": "mdi mdi-bell",
   "room": "mdi mdi-seat",
   "tracking": "mdi mdi-chart-box",

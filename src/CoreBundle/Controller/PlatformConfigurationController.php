@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Service\Conference\TeamsPluginConfigurationInterface;
 use Chamilo\CoreBundle\Service\Mcp\McpAccessPolicy;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Sis\SisConfig;
 use Chamilo\CoreBundle\Traits\ControllerTrait;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
@@ -70,6 +71,7 @@ class PlatformConfigurationController extends AbstractController
         Request $request,
         TwoFactorPolicy $twoFactorPolicy,
         TokenStorageInterface $tokens,
+        SisConfig $sisConfig,
     ): Response {
         $requestSession = $request->getSession();
         $currentUser = $this->userHelper->getCurrent();
@@ -130,6 +132,13 @@ class PlatformConfigurationController extends AbstractController
             'forced_login_method' => $forcedLoginMethod,
             'login_routes' => (object) $loginRoutes,
         ];
+
+        // Omit the key entirely while the SIS is off, including for administrators.
+        if ($sisConfig->isEnabled() && $this->isGranted('ROLE_ADMIN')) {
+            $configuration['sis'] = [
+                'enabled' => true,
+            ];
+        }
 
         if ($requestSession->isStarted()) {
             $requestSession->save();

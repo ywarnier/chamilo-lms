@@ -135,6 +135,17 @@
     />
 
     <AdminBlock
+      v-if="blockSis"
+      :id="blockSis.id"
+      :section-route="{ name: 'SisManage' }"
+      :editable="blockSis.editable"
+      :items="blockSis.items"
+      :title="t('Manage')"
+      :bg-index="8"
+      icon="promotion"
+    />
+
+    <AdminBlock
       v-if="blockSecurity"
       :id="blockSecurity.id"
       :section-route="{ name: 'AdminSecuritySection' }"
@@ -433,6 +444,7 @@ const {
   blockPlugins,
   blockHealthCheck,
   blockRooms,
+  blockSis,
 } = useIndexBlocks()
 
 function checkVersionOnSubmit() {

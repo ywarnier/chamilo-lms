@@ -31,6 +31,7 @@ use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Sis\SisConfig;
 use Plugin;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -74,6 +75,7 @@ class IndexBlocksController extends BaseController
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
         private readonly PluginHelper $pluginHelper,
+        private readonly SisConfig $sisConfig,
     ) {
         $this->isLdapActive = $authConfigHelper->getLdapConfig()['enabled'];
     }
@@ -141,6 +143,14 @@ class IndexBlocksController extends BaseController
                 'editable' => false,
                 'items' => $this->getItemsRooms(),
             ];
+
+            if ($this->sisConfig->isEnabled()) {
+                $json['sis'] = [
+                    'id' => 'block-admin-sis',
+                    'editable' => false,
+                    'items' => $this->getItemsSis(),
+                ];
+            }
 
             $json['platform'] = [
                 'id' => 'block-admin-platform',
@@ -1280,6 +1290,37 @@ class IndexBlocksController extends BaseController
         $items[] = $migrationHistoryItem;
 
         return $items;
+    }
+
+    private function getItemsSis(): array
+    {
+        return [
+            [
+                'class' => 'item-sis-manage',
+                'route' => ['name' => 'SisManage'],
+                'label' => $this->translator->trans('Manage'),
+            ],
+            [
+                'class' => 'item-sis-people',
+                'route' => ['name' => 'SisManagePeople'],
+                'label' => $this->translator->trans('People management'),
+            ],
+            [
+                'class' => 'item-sis-salaries',
+                'route' => ['name' => 'SisManageSalaries'],
+                'label' => $this->translator->trans('Staff salaries'),
+            ],
+            [
+                'class' => 'item-sis-costs',
+                'route' => ['name' => 'SisManageCosts'],
+                'label' => $this->translator->trans('Training costs'),
+            ],
+            [
+                'class' => 'item-sis-planning',
+                'route' => ['name' => 'SisManagePlanning'],
+                'label' => $this->translator->trans('Training planning'),
+            ],
+        ];
     }
 
     private function getItemsRooms(): array

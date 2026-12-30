@@ -48263,3 +48263,42 @@ msgstr ""
 
 msgid "These files are public"
 msgstr ""
+
+msgid "Manage"
+msgstr ""
+
+msgid "Student Information System: school and training-company administration."
+msgstr ""
+
+msgid "People management"
+msgstr ""
+
+msgid "Staff salaries"
+msgstr ""
+
+msgid "Training costs"
+msgstr ""
+
+msgid "Training planning"
+msgstr ""
+
+msgid "Placeholder: this section is not implemented yet."
+msgstr ""
+
+msgid "Active country pack"
+msgstr ""
+
+msgid "Country pack details"
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "Date format"
+msgstr ""
+
+msgid "Student identifier"
+msgstr ""
+
+msgid "Staff fields"
+msgstr ""

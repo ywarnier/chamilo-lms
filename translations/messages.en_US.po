@@ -48335,3 +48335,42 @@ msgstr "Replace the file"
 
 msgid "These files are public"
 msgstr "These files are public"
+
+msgid "Manage"
+msgstr "Manage"
+
+msgid "Student Information System: school and training-company administration."
+msgstr "Student Information System: school and training-company administration."
+
+msgid "People management"
+msgstr "People management"
+
+msgid "Staff salaries"
+msgstr "Staff salaries"
+
+msgid "Training costs"
+msgstr "Training costs"
+
+msgid "Training planning"
+msgstr "Training planning"
+
+msgid "Placeholder: this section is not implemented yet."
+msgstr "Placeholder: this section is not implemented yet."
+
+msgid "Active country pack"
+msgstr "Active country pack"
+
+msgid "Country pack details"
+msgstr "Country pack details"
+
+msgid "Currency"
+msgstr "Currency"
+
+msgid "Date format"
+msgstr "Date format"
+
+msgid "Student identifier"
+msgstr "Student identifier"
+
+msgid "Staff fields"
+msgstr "Staff fields"

@@ -50160,3 +50160,42 @@ msgstr "Remplacer le fichier"
 
 msgid "These files are public"
 msgstr "Ces fichiers sont publics"
+
+msgid "Manage"
+msgstr "Gérer"
+
+msgid "Student Information System: school and training-company administration."
+msgstr "Système d'information scolaire : administration d'une école ou d'un organisme de formation."
+
+msgid "People management"
+msgstr "Gestion des personnes"
+
+msgid "Staff salaries"
+msgstr "Salaires du personnel"
+
+msgid "Training costs"
+msgstr "Coûts de formation"
+
+msgid "Training planning"
+msgstr "Planification des formations"
+
+msgid "Placeholder: this section is not implemented yet."
+msgstr "Emplacement réservé : cette section n'est pas encore implémentée."
+
+msgid "Active country pack"
+msgstr "Pack pays actif"
+
+msgid "Country pack details"
+msgstr "Détails du pack pays"
+
+msgid "Currency"
+msgstr "Devise"
+
+msgid "Date format"
+msgstr "Format de date"
+
+msgid "Student identifier"
+msgstr "Identifiant étudiant"
+
+msgid "Staff fields"
+msgstr "Champs du personnel"
