@@ -23,7 +23,7 @@ final class SisManageControllerTest extends WebTestCase
      */
     private function sisPaths(): array
     {
-        return ['/manage', '/manage/people', '/manage/salaries', '/manage/costs', '/manage/planning', '/manage-data'];
+        return ['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning', '/sis-data'];
     }
 
     public function testDisabledSisAnswersNotFoundForEveryone(): void
@@ -68,16 +68,18 @@ final class SisManageControllerTest extends WebTestCase
         self::assertNotNull($admin);
         $client->loginUser($admin);
 
-        foreach (['/manage', '/manage/people', '/manage/salaries', '/manage/costs', '/manage/planning'] as $path) {
+        foreach (['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path.' must be reachable by a platform administrator');
         }
 
-        $client->request('GET', '/manage-data');
+        $client->request('GET', '/sis-data');
         self::assertResponseIsSuccessful();
         $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('be', $data['countryPack']['code']);
         self::assertSame('Belgium (example)', $data['countryPack']['label']);
+        self::assertSame('National register number', $data['countryPack']['staff_fields']['national_register_number']);
+        self::assertSame('National register number', $data['countryPack']['student_id']['label']);
         self::assertCount(4, $data['sections']);
 
         $client->request('GET', '/admin/index', [], [], ['HTTP_ACCEPT' => 'application/json']);

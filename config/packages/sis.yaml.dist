@@ -1,10 +1,13 @@
 ##
-# Student Information System (SIS) — optional core area under /manage.
+# Student Information System (SIS) — optional core area under /sis.
 #
 # Copy this file to config/packages/sis.yaml and set enabled: true to turn the
-# SIS on. When this file is missing, or enabled is not true, the SIS is
-# completely invisible: no admin links, /manage answers 404, and no extra
-# database tables are required.
+# SIS on. Enabling is only possible in this server file: there is no
+# Administration toggle. When this file is missing, or enabled is not true,
+# the SIS is completely invisible: no admin links, /sis answers 404.
+#
+# SIS database tables, once they exist, are created by regular Doctrine
+# migrations whether or not the SIS is enabled. This first iteration has none.
 #
 # country_pack selects a pack shipped in src/CoreBundle/Sis/Country/packs/.
 # Unknown or malformed values fall back to the neutral pack (default).

@@ -6989,5 +6989,17 @@
     "Currency": "Currency",
     "Date format": "Date format",
     "Student identifier": "Student identifier",
-    "Staff fields": "Staff fields"
+    "Staff fields": "Staff fields",
+    "Neutral (default)": "Neutral (default)",
+    "Belgium (example)": "Belgium (example)",
+    "Staff number": "Staff number",
+    "Job title": "Job title",
+    "Contract type": "Contract type",
+    "National register number": "National register number",
+    "Joint committee (commission paritaire)": "Joint committee (commission paritaire)",
+    "Dimona declaration": "Dimona declaration",
+    "DmfA quarterly declaration": "DmfA quarterly declaration",
+    "Tax form 281.10": "Tax form 281.10",
+    "ONSS/RSZ": "ONSS/RSZ",
+    "monthly": "monthly"
 }

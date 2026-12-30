@@ -22,7 +22,7 @@ final class SisConfiguration implements ConfigurationInterface
             ->children()
             ->booleanNode('enabled')
             ->defaultFalse()
-            ->info('When false or omitted, /manage answers 404 and no SIS UI is shown.')
+            ->info('When false or omitted, /sis answers 404 and no SIS UI is shown.')
             ->end()
             ->scalarNode('country_pack')
             ->defaultValue('default')

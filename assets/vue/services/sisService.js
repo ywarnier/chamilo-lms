@@ -2,6 +2,6 @@ import baseService from "./baseService"
 
 export default {
   getDashboard() {
-    return baseService.get("/manage-data")
+    return baseService.get("/sis-data")
   },
 }

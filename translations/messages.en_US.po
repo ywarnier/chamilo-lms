@@ -48374,3 +48374,39 @@ msgstr "Student identifier"
 
 msgid "Staff fields"
 msgstr "Staff fields"
+
+msgid "Neutral (default)"
+msgstr "Neutral (default)"
+
+msgid "Belgium (example)"
+msgstr "Belgium (example)"
+
+msgid "Staff number"
+msgstr "Staff number"
+
+msgid "Job title"
+msgstr "Job title"
+
+msgid "Contract type"
+msgstr "Contract type"
+
+msgid "National register number"
+msgstr "National register number"
+
+msgid "Joint committee (commission paritaire)"
+msgstr "Joint committee (commission paritaire)"
+
+msgid "Dimona declaration"
+msgstr "Dimona declaration"
+
+msgid "DmfA quarterly declaration"
+msgstr "DmfA quarterly declaration"
+
+msgid "Tax form 281.10"
+msgstr "Tax form 281.10"
+
+msgid "ONSS/RSZ"
+msgstr "ONSS/RSZ"
+
+msgid "monthly"
+msgstr "monthly"

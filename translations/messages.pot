@@ -48302,3 +48302,39 @@ msgstr ""
 
 msgid "Staff fields"
 msgstr ""
+
+msgid "Neutral (default)"
+msgstr ""
+
+msgid "Belgium (example)"
+msgstr ""
+
+msgid "Staff number"
+msgstr ""
+
+msgid "Job title"
+msgstr ""
+
+msgid "Contract type"
+msgstr ""
+
+msgid "National register number"
+msgstr ""
+
+msgid "Joint committee (commission paritaire)"
+msgstr ""
+
+msgid "Dimona declaration"
+msgstr ""
+
+msgid "DmfA quarterly declaration"
+msgstr ""
+
+msgid "Tax form 281.10"
+msgstr ""
+
+msgid "ONSS/RSZ"
+msgstr ""
+
+msgid "monthly"
+msgstr ""

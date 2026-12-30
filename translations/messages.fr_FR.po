@@ -50199,3 +50199,39 @@ msgstr "Identifiant étudiant"
 
 msgid "Staff fields"
 msgstr "Champs du personnel"
+
+msgid "Neutral (default)"
+msgstr "Neutre (défaut)"
+
+msgid "Belgium (example)"
+msgstr "Belgique (exemple)"
+
+msgid "Staff number"
+msgstr "Numéro de personnel"
+
+msgid "Job title"
+msgstr "Fonction"
+
+msgid "Contract type"
+msgstr "Type de contrat"
+
+msgid "National register number"
+msgstr "Numéro de registre national"
+
+msgid "Joint committee (commission paritaire)"
+msgstr "Commission paritaire"
+
+msgid "Dimona declaration"
+msgstr "Déclaration Dimona"
+
+msgid "DmfA quarterly declaration"
+msgstr "Déclaration trimestrielle DmfA"
+
+msgid "Tax form 281.10"
+msgstr "Fiche fiscale 281.10"
+
+msgid "ONSS/RSZ"
+msgstr "ONSS/RSZ"
+
+msgid "monthly"
+msgstr "mensuel"

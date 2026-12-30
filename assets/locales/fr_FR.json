@@ -6975,5 +6975,17 @@
     "Currency": "Devise",
     "Date format": "Format de date",
     "Student identifier": "Identifiant étudiant",
-    "Staff fields": "Champs du personnel"
+    "Staff fields": "Champs du personnel",
+    "Neutral (default)": "Neutre (défaut)",
+    "Belgium (example)": "Belgique (exemple)",
+    "Staff number": "Numéro de personnel",
+    "Job title": "Fonction",
+    "Contract type": "Type de contrat",
+    "National register number": "Numéro de registre national",
+    "Joint committee (commission paritaire)": "Commission paritaire",
+    "Dimona declaration": "Déclaration Dimona",
+    "DmfA quarterly declaration": "Déclaration trimestrielle DmfA",
+    "Tax form 281.10": "Fiche fiscale 281.10",
+    "ONSS/RSZ": "ONSS/RSZ",
+    "monthly": "mensuel"
 }

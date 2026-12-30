@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Student Information System pages under /manage.
+ * Student Information System pages under /sis.
  *
  * The SPA shell is served here rather than from IndexController so a disabled
  * SIS, or a non-admin visitor, never receives the Vue application HTML.
@@ -37,9 +37,9 @@ final class SisManageController extends BaseController
         private readonly TranslatorInterface $translator,
     ) {}
 
-    #[Route('/manage', name: 'sis_manage', methods: ['GET'])]
+    #[Route('/sis', name: 'sis_manage', methods: ['GET'])]
     #[Route(
-        '/manage/{section}',
+        '/sis/{section}',
         name: 'sis_manage_section',
         requirements: ['section' => 'people|salaries|costs|planning'],
         methods: ['GET'],
@@ -52,13 +52,12 @@ final class SisManageController extends BaseController
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
-    #[Route('/manage-data', name: 'sis_manage_data', methods: ['GET'])]
+    #[Route('/sis-data', name: 'sis_manage_data', methods: ['GET'])]
     public function data(): JsonResponse
     {
         $this->denyUnlessSisAdmin();
         session_write_close();
 
-        $pack = $this->sisConfig->getActiveCountryPack();
         $sections = [];
         foreach (self::SECTIONS as $key => $section) {
             $sections[] = [
@@ -68,9 +67,14 @@ final class SisManageController extends BaseController
             ];
         }
 
+        $availablePacks = [];
+        foreach ($this->sisConfig->getAvailablePacks() as $code => $label) {
+            $availablePacks[$code] = $this->translator->trans($label);
+        }
+
         return $this->json([
-            'countryPack' => $pack,
-            'availablePacks' => $this->sisConfig->getAvailablePacks(),
+            'countryPack' => $this->translatePack($this->sisConfig->getActiveCountryPack()),
+            'availablePacks' => $availablePacks,
             'sections' => $sections,
         ]);
     }
@@ -84,5 +88,54 @@ final class SisManageController extends BaseController
         if (!$this->isGranted('ROLE_ADMIN')) {
             throw new AccessDeniedHttpException();
         }
+    }
+
+    /**
+     * Pack files store English source strings, the same keys as the rest of the SIS UI.
+     *
+     * @param array<string, mixed> $pack
+     *
+     * @return array<string, mixed>
+     */
+    private function translatePack(array $pack): array
+    {
+        if (isset($pack['label']) && \is_string($pack['label'])) {
+            $pack['label'] = $this->translator->trans($pack['label']);
+        }
+
+        if (isset($pack['staff_fields']) && \is_array($pack['staff_fields'])) {
+            foreach ($pack['staff_fields'] as $key => $label) {
+                if (\is_string($label)) {
+                    $pack['staff_fields'][$key] = $this->translator->trans($label);
+                }
+            }
+        }
+
+        if (
+            isset($pack['student_id'])
+            && \is_array($pack['student_id'])
+            && isset($pack['student_id']['label'])
+            && \is_string($pack['student_id']['label'])
+        ) {
+            $pack['student_id']['label'] = $this->translator->trans($pack['student_id']['label']);
+        }
+
+        if (isset($pack['reports']) && \is_array($pack['reports'])) {
+            foreach ($pack['reports'] as $key => $label) {
+                if (\is_string($label)) {
+                    $pack['reports'][$key] = $this->translator->trans($label);
+                }
+            }
+        }
+
+        if (isset($pack['payroll']) && \is_array($pack['payroll'])) {
+            foreach (['period', 'social_security_office'] as $field) {
+                if (isset($pack['payroll'][$field]) && \is_string($pack['payroll'][$field])) {
+                    $pack['payroll'][$field] = $this->translator->trans($pack['payroll'][$field]);
+                }
+            }
+        }
+
+        return $pack;
     }
 }

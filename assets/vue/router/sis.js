@@ -1,7 +1,7 @@
 const manageCrumb = { label: "Manage", route: { name: "SisManage" } }
 
 export default {
-  path: "/manage",
+  path: "/sis",
   name: "sis",
   meta: {
     requiresAuth: true,
