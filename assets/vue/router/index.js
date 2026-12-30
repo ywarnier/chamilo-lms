@@ -887,10 +887,18 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  if (wantsSis && true !== usePlatformConfig().sisEnabled) {
-    next({ name: "Home", replace: true })
+  if (wantsSis) {
+    const platformConfigStore = usePlatformConfig()
+    // Direct loads of /sis run before App.vue finishes initialize(), so the
+    // flag is still false. Wait for the server answer before hiding the area.
+    if (true !== platformConfigStore.sisEnabled) {
+      await platformConfigStore.initialize()
+    }
+    if (true !== platformConfigStore.sisEnabled) {
+      next({ name: "Home", replace: true })
 
-    return
+      return
+    }
   }
 
   if (wantsSisSalaries && !securityStore.isAdmin && !securityStore.isGranted("ROLE_SIS_SALARIES")) {

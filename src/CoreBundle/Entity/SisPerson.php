@@ -51,6 +51,25 @@ class SisPerson
     #[ORM\Column(name: 'cfwb_id', type: 'string', length: 64, nullable: true)]
     private ?string $cfwbId = null;
 
+    #[ORM\ManyToOne(targetEntity: SisOrganisation::class)]
+    #[ORM\JoinColumn(name: 'organisation_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?SisOrganisation $organisation = null;
+
+    #[ORM\Column(name: 'enrolled_at', type: 'date', nullable: true)]
+    private ?DateTime $enrolledAt = null;
+
+    #[ORM\Column(name: 'left_at', type: 'date', nullable: true)]
+    private ?DateTime $leftAt = null;
+
+    #[ORM\Column(name: 'pupil_status', type: 'string', length: 16, nullable: true)]
+    private ?string $pupilStatus = null;
+
+    #[ORM\Column(name: 'education_level', type: 'string', length: 32, nullable: true)]
+    private ?string $educationLevel = null;
+
+    #[ORM\Column(name: 'implantation', type: 'string', length: 255, nullable: true)]
+    private ?string $implantation = null;
+
     #[ORM\Column(name: 'created_at', type: 'datetime')]
     private DateTime $createdAt;
 
@@ -193,6 +212,78 @@ class SisPerson
     public function setCfwbId(?string $cfwbId): self
     {
         $this->cfwbId = $cfwbId;
+
+        return $this;
+    }
+
+    public function getOrganisation(): ?SisOrganisation
+    {
+        return $this->organisation;
+    }
+
+    public function setOrganisation(?SisOrganisation $organisation): self
+    {
+        $this->organisation = $organisation;
+
+        return $this;
+    }
+
+    public function getEnrolledAt(): ?DateTime
+    {
+        return $this->enrolledAt;
+    }
+
+    public function setEnrolledAt(?DateTime $enrolledAt): self
+    {
+        $this->enrolledAt = $enrolledAt;
+
+        return $this;
+    }
+
+    public function getLeftAt(): ?DateTime
+    {
+        return $this->leftAt;
+    }
+
+    public function setLeftAt(?DateTime $leftAt): self
+    {
+        $this->leftAt = $leftAt;
+
+        return $this;
+    }
+
+    public function getPupilStatus(): ?string
+    {
+        return $this->pupilStatus;
+    }
+
+    public function setPupilStatus(?string $pupilStatus): self
+    {
+        $this->pupilStatus = $pupilStatus;
+
+        return $this;
+    }
+
+    public function getEducationLevel(): ?string
+    {
+        return $this->educationLevel;
+    }
+
+    public function setEducationLevel(?string $educationLevel): self
+    {
+        $this->educationLevel = $educationLevel;
+
+        return $this;
+    }
+
+    public function getImplantation(): ?string
+    {
+        return $this->implantation;
+    }
+
+    public function setImplantation(?string $implantation): self
+    {
+        $this->implantation = $implantation;
 
         return $this;
     }

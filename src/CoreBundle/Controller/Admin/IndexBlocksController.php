@@ -1320,6 +1320,11 @@ class IndexBlocksController extends BaseController
                 'route' => ['name' => 'SisManagePlanning'],
                 'label' => $this->translator->trans('Training planning'),
             ],
+            [
+                'class' => 'item-sis-reports',
+                'route' => ['name' => 'SisManageReports'],
+                'label' => $this->translator->trans('Reports'),
+            ],
         ];
     }
 

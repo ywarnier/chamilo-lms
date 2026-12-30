@@ -48425,3 +48425,78 @@ msgstr "Guardians"
 
 msgid "CFWB identifier"
 msgstr "CFWB identifier"
+
+msgid "Existing user"
+msgstr "Existing user"
+
+msgid "New user"
+msgstr "New user"
+
+msgid "Search a user"
+msgstr "Search a user"
+
+msgid "Organisation"
+msgstr "Organisation"
+
+msgid "New organisation"
+msgstr "New organisation"
+
+msgid "Enrollment date"
+msgstr "Enrollment date"
+
+msgid "Leaving date"
+msgstr "Leaving date"
+
+msgid "Pupil status"
+msgstr "Pupil status"
+
+msgid "Education level"
+msgstr "Education level"
+
+msgid "Implantation"
+msgstr "Implantation"
+
+msgid "Regular pupil"
+msgstr "Regular pupil"
+
+msgid "Free pupil"
+msgstr "Free pupil"
+
+msgid "Nursery education"
+msgstr "Nursery education"
+
+msgid "Primary education"
+msgstr "Primary education"
+
+msgid "Secondary education"
+msgstr "Secondary education"
+
+msgid "Pupil headcount"
+msgstr "Pupil headcount"
+
+msgid "Attendance summary"
+msgstr "Attendance summary"
+
+msgid "Pupils enrolled on a reference date, grouped by class, level and implantation."
+msgstr "Pupils enrolled on a reference date, grouped by class, level and implantation."
+
+msgid "Present, absent and justified totals from course attendance, per student and class."
+msgstr "Present, absent and justified totals from course attendance, per student and class."
+
+msgid "The default date is 15 January. The report lists pupils enrolled on that date from the stored enrollment and leaving dates. It does not decide official funding eligibility."
+msgstr "The default date is 15 January. The report lists pupils enrolled on that date from the stored enrollment and leaving dates. It does not decide official funding eligibility."
+
+msgid "Enrolled pupils"
+msgstr "Enrolled pupils"
+
+msgid "Never present"
+msgstr "Never present"
+
+msgid "Totals come from Chamilo course attendance sheets. Late marks count as present."
+msgstr "Totals come from Chamilo course attendance sheets. Late marks count as present."
+
+msgid "Late"
+msgstr "Late"
+
+msgid "Relationship"
+msgstr "Relationship"

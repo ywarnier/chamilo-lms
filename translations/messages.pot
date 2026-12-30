@@ -48353,3 +48353,78 @@ msgstr ""
 
 msgid "CFWB identifier"
 msgstr ""
+
+msgid "Existing user"
+msgstr ""
+
+msgid "New user"
+msgstr ""
+
+msgid "Search a user"
+msgstr ""
+
+msgid "Organisation"
+msgstr ""
+
+msgid "New organisation"
+msgstr ""
+
+msgid "Enrollment date"
+msgstr ""
+
+msgid "Leaving date"
+msgstr ""
+
+msgid "Pupil status"
+msgstr ""
+
+msgid "Education level"
+msgstr ""
+
+msgid "Implantation"
+msgstr ""
+
+msgid "Regular pupil"
+msgstr ""
+
+msgid "Free pupil"
+msgstr ""
+
+msgid "Nursery education"
+msgstr ""
+
+msgid "Primary education"
+msgstr ""
+
+msgid "Secondary education"
+msgstr ""
+
+msgid "Pupil headcount"
+msgstr ""
+
+msgid "Attendance summary"
+msgstr ""
+
+msgid "Pupils enrolled on a reference date, grouped by class, level and implantation."
+msgstr ""
+
+msgid "Present, absent and justified totals from course attendance, per student and class."
+msgstr ""
+
+msgid "The default date is 15 January. The report lists pupils enrolled on that date from the stored enrollment and leaving dates. It does not decide official funding eligibility."
+msgstr ""
+
+msgid "Enrolled pupils"
+msgstr ""
+
+msgid "Never present"
+msgstr ""
+
+msgid "Totals come from Chamilo course attendance sheets. Late marks count as present."
+msgstr ""
+
+msgid "Late"
+msgstr ""
+
+msgid "Relationship"
+msgstr ""

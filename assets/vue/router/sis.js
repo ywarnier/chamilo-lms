@@ -1,5 +1,6 @@
 const manageCrumb = { label: "Manage", route: { name: "SisManage" } }
 const peopleCrumb = { label: "People management", route: { name: "SisManagePeople" } }
+const reportsCrumb = { label: "Reports", route: { name: "SisManageReports" } }
 
 export default {
   path: "/sis",
@@ -60,6 +61,24 @@ export default {
       path: "people/classes/:id/edit",
       meta: { breadcrumb: "Edit", breadcrumbParents: [manageCrumb, peopleCrumb] },
       component: () => import("../views/sis/ClassForm.vue"),
+    },
+    {
+      name: "SisManageReports",
+      path: "reports",
+      meta: { breadcrumb: "Reports", breadcrumbParents: [manageCrumb] },
+      component: () => import("../views/sis/ReportsHome.vue"),
+    },
+    {
+      name: "SisReportHeadcount",
+      path: "reports/headcount",
+      meta: { breadcrumb: "Pupil headcount", breadcrumbParents: [manageCrumb, reportsCrumb] },
+      component: () => import("../views/sis/HeadcountReport.vue"),
+    },
+    {
+      name: "SisReportAttendance",
+      path: "reports/attendance",
+      meta: { breadcrumb: "Attendance summary", breadcrumbParents: [manageCrumb, reportsCrumb] },
+      component: () => import("../views/sis/AttendanceReport.vue"),
     },
     {
       name: "SisManageSalaries",

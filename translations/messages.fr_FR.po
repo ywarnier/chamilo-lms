@@ -50250,3 +50250,78 @@ msgstr "Responsables"
 
 msgid "CFWB identifier"
 msgstr "Identifiant CFWB"
+
+msgid "Existing user"
+msgstr "Utilisateur existant"
+
+msgid "New user"
+msgstr "Nouvel utilisateur"
+
+msgid "Search a user"
+msgstr "Rechercher un utilisateur"
+
+msgid "Organisation"
+msgstr "Organisation"
+
+msgid "New organisation"
+msgstr "Nouvelle organisation"
+
+msgid "Enrollment date"
+msgstr "Date d'inscription"
+
+msgid "Leaving date"
+msgstr "Date de départ"
+
+msgid "Pupil status"
+msgstr "Statut de l'élève"
+
+msgid "Education level"
+msgstr "Niveau d'enseignement"
+
+msgid "Implantation"
+msgstr "Implantation"
+
+msgid "Regular pupil"
+msgstr "Élève régulier"
+
+msgid "Free pupil"
+msgstr "Élève libre"
+
+msgid "Nursery education"
+msgstr "Enseignement maternel"
+
+msgid "Primary education"
+msgstr "Enseignement primaire"
+
+msgid "Secondary education"
+msgstr "Enseignement secondaire"
+
+msgid "Pupil headcount"
+msgstr "Comptage des élèves"
+
+msgid "Attendance summary"
+msgstr "Synthèse des présences"
+
+msgid "Pupils enrolled on a reference date, grouped by class, level and implantation."
+msgstr "Élèves inscrits à une date de référence, groupés par classe, niveau et implantation."
+
+msgid "Present, absent and justified totals from course attendance, per student and class."
+msgstr "Totaux de présences, absences et absences justifiées issus des présences de cours, par élève et par classe."
+
+msgid "The default date is 15 January. The report lists pupils enrolled on that date from the stored enrollment and leaving dates. It does not decide official funding eligibility."
+msgstr "La date par défaut est le 15 janvier. Le rapport liste les élèves inscrits à cette date d'après les dates d'inscription et de départ enregistrées. Il ne décide pas de l'éligibilité officielle au financement."
+
+msgid "Enrolled pupils"
+msgstr "Élèves inscrits"
+
+msgid "Never present"
+msgstr "Jamais présent"
+
+msgid "Totals come from Chamilo course attendance sheets. Late marks count as present."
+msgstr "Les totaux viennent des feuilles de présence de cours de Chamilo. Les retards comptent comme présents."
+
+msgid "Late"
+msgstr "En retard"
+
+msgid "Relationship"
+msgstr "Lien de parenté"

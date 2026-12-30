@@ -29,6 +29,7 @@ final class SisManageController extends BaseController
         'salaries' => ['title' => 'Staff salaries', 'icon' => 'cash-multiple'],
         'costs' => ['title' => 'Training costs', 'icon' => 'calculator'],
         'planning' => ['title' => 'Training planning', 'icon' => 'agenda-event'],
+        'reports' => ['title' => 'Reports', 'icon' => 'tracking'],
     ];
 
     public function __construct(
@@ -41,12 +42,19 @@ final class SisManageController extends BaseController
     #[Route(
         '/sis/{section}',
         name: 'sis_manage_section',
-        requirements: ['section' => 'people|salaries|costs|planning'],
+        requirements: ['section' => 'people|salaries|costs|planning|reports'],
         methods: ['GET'],
     )]
-    public function spa(?string $section = null): Response
+    #[Route(
+        '/sis/{path}',
+        name: 'sis_manage_spa',
+        requirements: ['path' => '.+'],
+        methods: ['GET'],
+    )]
+    public function spa(?string $section = null, ?string $path = null): Response
     {
-        if ('salaries' === $section) {
+        $target = $path ?? $section;
+        if (\is_string($target) && str_starts_with($target, 'salaries')) {
             $this->sisAccess->denyUnlessSalaries();
         } else {
             $this->sisAccess->denyUnlessManager();

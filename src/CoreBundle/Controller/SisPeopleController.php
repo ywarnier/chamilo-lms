@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\SisGuardian;
+use Chamilo\CoreBundle\Entity\SisOrganisation;
 use Chamilo\CoreBundle\Entity\SisPerson;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
@@ -18,10 +19,12 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SisGuardianRepository;
+use Chamilo\CoreBundle\Repository\SisOrganisationRepository;
 use Chamilo\CoreBundle\Repository\SisPersonRepository;
 use Chamilo\CoreBundle\Sis\BelgianNationalNumber;
 use Chamilo\CoreBundle\Sis\SisAccess;
 use Chamilo\CoreBundle\Sis\SisConfig;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,12 +42,114 @@ final class SisPeopleController extends BaseController
         private readonly SisConfig $sisConfig,
         private readonly SisPersonRepository $personRepository,
         private readonly SisGuardianRepository $guardianRepository,
+        private readonly SisOrganisationRepository $organisationRepository,
         private readonly UserRepository $userRepository,
         private readonly UsergroupRepository $usergroupRepository,
         private readonly UserHelper $userHelper,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly EntityManagerInterface $entityManager,
     ) {}
+
+    #[Route('/sis-data/users', name: 'sis_users_search', methods: ['GET'])]
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $this->sisAccess->denyUnlessManager();
+        session_write_close();
+
+        $kind = (string) $request->query->get('kind', 'student');
+        if (!\in_array($kind, ['student', 'staff', 'guardian', 'guardian_link'], true)) {
+            throw new BadRequestHttpException('Unknown people kind.');
+        }
+        $keyword = trim((string) $request->query->get('q', ''));
+        if (\strlen($keyword) < 2) {
+            return $this->json(['items' => []]);
+        }
+
+        $qb = $this->userRepository->createQueryBuilder('u')
+            ->andWhere('u.active = :active')
+            ->andWhere('u.firstname LIKE :kw OR u.lastname LIKE :kw OR u.username LIKE :kw')
+            ->setParameter('active', User::ACTIVE)
+            ->setParameter('kw', '%'.$keyword.'%')
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.firstname', 'ASC')
+            ->setMaxResults(20)
+        ;
+
+        if ('guardian_link' === $kind) {
+            $studentId = (int) $request->query->get('student', 0);
+            if ($studentId > 0) {
+                $qb->andWhere('u.id != :studentId')->setParameter('studentId', $studentId);
+                $qb->andWhere('NOT EXISTS (SELECT 1 FROM '.SisGuardian::class.' g WHERE g.guardian = u AND IDENTITY(g.student) = :linkedStudent)')
+                    ->setParameter('linkedStudent', $studentId)
+                ;
+            }
+        } else {
+            $flag = match ($kind) {
+                'staff' => 'p.staff = true',
+                'guardian' => 'p.guardian = true',
+                default => 'p.student = true',
+            };
+            $qb->andWhere('NOT EXISTS (SELECT 1 FROM '.SisPerson::class.' p WHERE p.user = u AND '.$flag.')');
+        }
+
+        $items = [];
+        foreach ($qb->getQuery()->getResult() as $user) {
+            if ($user instanceof User) {
+                $items[] = [
+                    'id' => $user->getId(),
+                    'username' => $user->getUsername(),
+                    'firstname' => $user->getFirstname(),
+                    'lastname' => $user->getLastname(),
+                    'email' => $user->getEmail(),
+                    'label' => trim($user->getFirstname().' '.$user->getLastname()).' ('.$user->getUsername().')',
+                ];
+            }
+        }
+
+        return $this->json(['items' => $items]);
+    }
+
+    #[Route('/sis-data/organisations', name: 'sis_organisations_list', methods: ['GET'])]
+    public function listOrganisations(Request $request): JsonResponse
+    {
+        $this->sisAccess->denyUnlessManager();
+        session_write_close();
+
+        $keyword = trim((string) $request->query->get('q', ''));
+        $qb = $this->organisationRepository->createQueryBuilder('o')->orderBy('o.name', 'ASC');
+        if ('' !== $keyword) {
+            $qb->andWhere('o.name LIKE :kw OR o.code LIKE :kw')->setParameter('kw', '%'.$keyword.'%');
+        }
+        $items = [];
+        foreach ($qb->getQuery()->getResult() as $organisation) {
+            if ($organisation instanceof SisOrganisation) {
+                $items[] = $this->serializeOrganisation($organisation);
+            }
+        }
+
+        return $this->json(['items' => $items]);
+    }
+
+    #[Route('/sis-data/organisations', name: 'sis_organisations_create', methods: ['POST'])]
+    public function createOrganisation(Request $request): JsonResponse
+    {
+        $this->sisAccess->denyUnlessManager();
+        $payload = $this->readJson($request);
+        $name = trim((string) ($payload['name'] ?? ''));
+        if ('' === $name) {
+            throw new BadRequestHttpException('An organisation name is required.');
+        }
+        $organisation = (new SisOrganisation())
+            ->setName($name)
+            ->setCode($this->nullableString($payload['code'] ?? null))
+        ;
+        $organisation->touch($this->userHelper->getCurrent());
+        $this->entityManager->persist($organisation);
+        $this->entityManager->flush();
+        session_write_close();
+
+        return $this->json($this->serializeOrganisation($organisation), 201);
+    }
 
     #[Route('/sis-data/people', name: 'sis_people_list', methods: ['GET'])]
     public function listPeople(Request $request): JsonResponse
@@ -167,7 +272,7 @@ final class SisPeopleController extends BaseController
     {
         $this->sisAccess->denyUnlessManager();
         $payload = $this->readJson($request);
-        $guardianUser = $this->requireUser((int) ($payload['guardianUserId'] ?? 0));
+        $guardianUser = $this->resolveGuardianUser($payload);
         $studentUser = $this->requireUser((int) ($payload['studentUserId'] ?? 0));
         if ($guardianUser->getId() === $studentUser->getId()) {
             throw new BadRequestHttpException('A guardian cannot be the same user as the student.');
@@ -369,13 +474,30 @@ final class SisPeopleController extends BaseController
             throw new BadRequestHttpException('Unknown people kind.');
         }
 
-        $user = $person->getId() ? $person->getUser() : $this->resolveUser($payload, $creating);
+        if ($person->getId()) {
+            $user = $person->getUser();
+        } else {
+            $user = $this->resolveUser($payload, $creating);
+            $existing = $this->personRepository->findOneBy(['user' => $user]);
+            if ($existing instanceof SisPerson) {
+                $person = $existing;
+            }
+        }
         $person->setUser($user);
         if ('student' === $kind) {
+            if ($creating && $person->getId() && $person->isStudent()) {
+                throw new BadRequestHttpException('This user is already a SIS student.');
+            }
             $person->setStudent(true);
         } elseif ('staff' === $kind) {
+            if ($creating && $person->getId() && $person->isStaff()) {
+                throw new BadRequestHttpException('This user is already a SIS staff member.');
+            }
             $person->setStaff(true);
         } else {
+            if ($creating && $person->getId() && $person->isGuardian()) {
+                throw new BadRequestHttpException('This user is already a SIS guardian.');
+            }
             $person->setGuardian(true);
         }
 
@@ -384,6 +506,15 @@ final class SisPeopleController extends BaseController
         $person->setJobTitle($this->nullableString($payload['jobTitle'] ?? $person->getJobTitle()));
         $person->setContractType($this->nullableString($payload['contractType'] ?? $person->getContractType()));
         $person->setCfwbId($this->nullableString($payload['cfwbId'] ?? $person->getCfwbId()));
+        $person->setEnrolledAt($this->nullableDate($payload['enrolledAt'] ?? $person->getEnrolledAt()?->format('Y-m-d')));
+        $person->setLeftAt($this->nullableDate($payload['leftAt'] ?? $person->getLeftAt()?->format('Y-m-d')));
+        $person->setPupilStatus($this->allowedValue($payload['pupilStatus'] ?? $person->getPupilStatus(), ['regular', 'free']));
+        $person->setEducationLevel($this->allowedValue($payload['educationLevel'] ?? $person->getEducationLevel(), ['nursery', 'primary', 'secondary', 'other']));
+        $person->setImplantation($this->nullableString($payload['implantation'] ?? $person->getImplantation()));
+        if (\array_key_exists('organisationId', $payload)) {
+            $organisationId = (int) $payload['organisationId'];
+            $person->setOrganisation($organisationId > 0 ? $this->requireOrganisation($organisationId) : null);
+        }
 
         $register = BelgianNationalNumber::normalize(isset($payload['nationalRegisterNumber']) ? (string) $payload['nationalRegisterNumber'] : $person->getNationalRegisterNumber());
         if (null !== $register && 'be' === $this->sisConfig->getActiveCountryPackCode() && !BelgianNationalNumber::isValid($register)) {
@@ -410,7 +541,12 @@ final class SisPeopleController extends BaseController
     {
         $userId = (int) ($payload['userId'] ?? 0);
         if ($userId > 0) {
-            return $this->requireUser($userId);
+            $user = $this->requireUser($userId);
+            if (User::ACTIVE !== $user->getActive()) {
+                throw new BadRequestHttpException('Only an active user can be attached.');
+            }
+
+            return $user;
         }
         if (!$creating) {
             throw new BadRequestHttpException('A user is required.');
@@ -512,6 +648,13 @@ final class SisPeopleController extends BaseController
             'contractType' => $person->getContractType(),
             'nationalRegisterNumber' => $person->getNationalRegisterNumber(),
             'cfwbId' => $person->getCfwbId(),
+            'organisationId' => $person->getOrganisation()?->getId(),
+            'organisationName' => $person->getOrganisation()?->getName(),
+            'enrolledAt' => $person->getEnrolledAt()?->format('Y-m-d'),
+            'leftAt' => $person->getLeftAt()?->format('Y-m-d'),
+            'pupilStatus' => $person->getPupilStatus(),
+            'educationLevel' => $person->getEducationLevel(),
+            'implantation' => $person->getImplantation(),
             'createdAt' => $person->getCreatedAt()->format('c'),
             'updatedAt' => $person->getUpdatedAt()->format('c'),
         ];
@@ -579,6 +722,83 @@ final class SisPeopleController extends BaseController
         $data = json_decode((string) $request->getContent(), true);
 
         return \is_array($data) ? $data : [];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function resolveGuardianUser(array $payload): User
+    {
+        $userId = (int) ($payload['guardianUserId'] ?? 0);
+        if ($userId > 0) {
+            return $this->requireUser($userId);
+        }
+
+        return $this->resolveUser([
+            'username' => $payload['guardianUsername'] ?? $payload['username'] ?? '',
+            'email' => $payload['guardianEmail'] ?? $payload['email'] ?? '',
+            'firstname' => $payload['guardianFirstname'] ?? $payload['firstname'] ?? '',
+            'lastname' => $payload['guardianLastname'] ?? $payload['lastname'] ?? '',
+        ], true);
+    }
+
+    private function requireOrganisation(int $id): SisOrganisation
+    {
+        $organisation = $this->organisationRepository->find($id);
+        if (!$organisation instanceof SisOrganisation) {
+            throw new NotFoundHttpException('Organisation not found.');
+        }
+
+        return $organisation;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeOrganisation(SisOrganisation $organisation): array
+    {
+        return [
+            'id' => $organisation->getId(),
+            'name' => $organisation->getName(),
+            'code' => $organisation->getCode(),
+        ];
+    }
+
+    private function nullableDate(mixed $value): ?DateTime
+    {
+        if ($value instanceof DateTime) {
+            return $value;
+        }
+        if (null === $value) {
+            return null;
+        }
+        $string = trim((string) $value);
+        if ('' === $string) {
+            return null;
+        }
+        $date = DateTime::createFromFormat('Y-m-d', $string);
+        if (!$date instanceof DateTime) {
+            throw new BadRequestHttpException('Dates must use the YYYY-MM-DD format.');
+        }
+        $date->setTime(0, 0);
+
+        return $date;
+    }
+
+    /**
+     * @param list<string> $allowed
+     */
+    private function allowedValue(mixed $value, array $allowed): ?string
+    {
+        $string = $this->nullableString($value);
+        if (null === $string) {
+            return null;
+        }
+        if (!\in_array($string, $allowed, true)) {
+            throw new BadRequestHttpException('Unknown value.');
+        }
+
+        return $string;
     }
 
     private function nullableString(mixed $value): ?string

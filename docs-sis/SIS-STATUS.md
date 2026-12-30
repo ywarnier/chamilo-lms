@@ -18,19 +18,22 @@ Audience: schools and training companies, schools first.
 - First real country pack: Belgium / Fédération Wallonie-Bruxelles. Neutral default stays.
 - Salaries later: full payroll calculation delegated to country packs.
 - Dolibarr: ignore for now; removed from near-term roadmap.
+- Creating a person or linking a guardian: pick an existing user or create a new one. The picker hides users who already have that SIS role.
+- SIS managers who are not admins get a main sidebar entry when the SIS is on. Admins keep the Administration block.
+- First reports: FWB pupil headcount and attendance summaries. Rules and sources: `docs-sis/FWB-REPORTS.md`. Attendance reuses course sheets. CSV export.
+- Training companies: `sis_organisation`, because the extra field `company` and BuyCourses company are free-text, not a shared organisation.
 
 ## Status
-- People section is live: students, staff, guardians, classes.
-- Tables: `sis_person`, `sis_guardian`. Classes reuse `usergroup`.
+- People section is live: students, staff, guardians, classes, picker, organisations.
+- Reports section is live: headcount and attendance, CSV.
+- Tables: `sis_person`, `sis_guardian`, `sis_organisation`. Classes reuse `usergroup`. Attendance reuses `c_attendance_*`.
 - `be` pack validates the national register number.
 - Salaries, costs and planning remain placeholders.
 
 ## Open questions
-1. Attach existing users from a picker, or only create new accounts?
-2. Menu entry for a SIS manager who is not an admin?
-3. First FWB reports?
-4. Training-company person fields?
+See `docs-sis/DESIGN.md` and `docs-sis/FWB-REPORTS.md`.
 
 ## Next steps
 - Planning, then costs, then payroll in country packs.
 - User documentation in the docs repository under `3.x/en/`.
+- Decide the open headcount questions before treating the report as an official FWB filing.

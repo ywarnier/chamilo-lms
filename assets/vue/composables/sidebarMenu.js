@@ -556,6 +556,18 @@ export function useSidebarMenu() {
 
   const menuItemsAfterMyCourse = computed(() => {
     const items = []
+    if (
+      securityStore.isAuthenticated &&
+      platformConfigStore.sisEnabled &&
+      (securityStore.isGranted("ROLE_ADMIN") || securityStore.isGranted("ROLE_SIS_MANAGER"))
+    ) {
+      items.push({
+        icon: "mdi mdi-school-outline",
+        label: t("Manage"),
+        route: { name: "SisManage" },
+      })
+    }
+
     if (securityStore.isAuthenticated && welfareAvailable.value && welfareCanInvestigate.value) {
       items.push({
         icon: "mdi mdi-shield-key-outline",

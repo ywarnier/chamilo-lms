@@ -43,4 +43,19 @@ export default {
   removeClassMember(id, userId) {
     return baseService.delete(`/sis-data/classes/${id}/members/${userId}`)
   },
+  searchUsers(params) {
+    return baseService.get("/sis-data/users", params)
+  },
+  listOrganisations(params) {
+    return baseService.get("/sis-data/organisations", params)
+  },
+  createOrganisation(payload) {
+    return baseService.post("/sis-data/organisations", payload)
+  },
+  headcount(params) {
+    return baseService.get("/sis-data/reports/headcount", params)
+  },
+  attendance(params) {
+    return baseService.get("/sis-data/reports/attendance", params)
+  },
 }

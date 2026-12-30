@@ -23,7 +23,7 @@ final class SisManageControllerTest extends WebTestCase
      */
     private function sisPaths(): array
     {
-        return ['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning', '/sis-data'];
+        return ['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning', '/sis/reports', '/sis-data'];
     }
 
     public function testDisabledSisAnswersNotFoundForEveryone(): void
@@ -68,7 +68,7 @@ final class SisManageControllerTest extends WebTestCase
         self::assertNotNull($admin);
         $client->loginUser($admin);
 
-        foreach (['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning'] as $path) {
+        foreach (['/sis', '/sis/people', '/sis/salaries', '/sis/costs', '/sis/planning', '/sis/reports'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path.' must be reachable by a platform administrator');
         }
@@ -80,7 +80,7 @@ final class SisManageControllerTest extends WebTestCase
         self::assertSame('Belgium (example)', $data['countryPack']['label']);
         self::assertSame('National register number', $data['countryPack']['staff_fields']['national_register_number']);
         self::assertSame('National register number', $data['countryPack']['student_id']['label']);
-        self::assertCount(4, $data['sections']);
+        self::assertCount(5, $data['sections']);
 
         $client->request('GET', '/admin/index', [], [], ['HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
@@ -104,12 +104,16 @@ final class SisManageControllerTest extends WebTestCase
         $manager = $this->createUser('sis_manager_'.bin2hex(random_bytes(3)), '', '', 'ROLE_SIS_MANAGER');
         self::assertNotNull($manager);
         $client->loginUser($manager);
-        foreach (['/sis', '/sis/people', '/sis/costs', '/sis/planning', '/sis-data'] as $path) {
+        foreach (['/sis', '/sis/people', '/sis/costs', '/sis/planning', '/sis/reports', '/sis-data'] as $path) {
             $client->request('GET', $path);
             self::assertResponseIsSuccessful($path.' must be reachable by a SIS manager');
         }
         $client->request('GET', '/sis/salaries');
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, 'A SIS manager without salaries permission cannot open salaries');
+
+        $client->request('GET', '/platform-config/list');
+        $managerConfig = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($managerConfig['sis']['enabled'], 'A SIS manager receives the flag that shows the main-menu entry');
 
         $client->restart();
         foreach ($this->sisPaths() as $path) {
@@ -120,7 +124,7 @@ final class SisManageControllerTest extends WebTestCase
         $client->loginUser($student);
         $client->request('GET', '/platform-config/list');
         $studentConfig = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertArrayNotHasKey('sis', $studentConfig);
+        self::assertArrayNotHasKey('sis', $studentConfig, 'A student must not receive the SIS menu flag');
     }
 
     private function enableSis(string $countryPack): void

@@ -25,7 +25,10 @@
           class="ch-tool-icon"
         />
         <h3 class="mt-3 mb-1 text-lg font-semibold text-gray-90">{{ section.title }}</h3>
-        <p class="mb-0 text-caption text-gray-90">
+        <p
+          v-if="!implemented[section.key]"
+          class="mb-0 text-caption text-gray-90"
+        >
           {{ t("Placeholder: this section is not implemented yet.") }}
         </p>
       </router-link>
@@ -56,6 +59,12 @@ const routeBySection = {
   salaries: "SisManageSalaries",
   costs: "SisManageCosts",
   planning: "SisManagePlanning",
+  reports: "SisManageReports",
+}
+
+const implemented = {
+  people: true,
+  reports: true,
 }
 
 function sectionRoute(key) {

@@ -27,6 +27,8 @@ return [
         'social_security_office' => 'ONSS/RSZ',
     ],
     'reports' => [
+        'headcount' => 'Pupil headcount',
+        'attendance' => 'Attendance summary',
         'dmfa' => 'DmfA quarterly declaration',
         'fiche_281_10' => 'Tax form 281.10',
     ],
