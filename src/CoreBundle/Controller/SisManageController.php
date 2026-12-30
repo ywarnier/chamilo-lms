@@ -6,11 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Sis\SisAccess;
 use Chamilo\CoreBundle\Sis\SisConfig;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -34,6 +33,7 @@ final class SisManageController extends BaseController
 
     public function __construct(
         private readonly SisConfig $sisConfig,
+        private readonly SisAccess $sisAccess,
         private readonly TranslatorInterface $translator,
     ) {}
 
@@ -46,7 +46,11 @@ final class SisManageController extends BaseController
     )]
     public function spa(?string $section = null): Response
     {
-        $this->denyUnlessSisAdmin();
+        if ('salaries' === $section) {
+            $this->sisAccess->denyUnlessSalaries();
+        } else {
+            $this->sisAccess->denyUnlessManager();
+        }
         session_write_close();
 
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
@@ -55,7 +59,7 @@ final class SisManageController extends BaseController
     #[Route('/sis-data', name: 'sis_manage_data', methods: ['GET'])]
     public function data(): JsonResponse
     {
-        $this->denyUnlessSisAdmin();
+        $this->sisAccess->denyUnlessManager();
         session_write_close();
 
         $sections = [];
@@ -77,17 +81,6 @@ final class SisManageController extends BaseController
             'availablePacks' => $availablePacks,
             'sections' => $sections,
         ]);
-    }
-
-    private function denyUnlessSisAdmin(): void
-    {
-        if (!$this->sisConfig->isEnabled()) {
-            throw new NotFoundHttpException();
-        }
-
-        if (!$this->isGranted('ROLE_ADMIN')) {
-            throw new AccessDeniedHttpException();
-        }
     }
 
     /**

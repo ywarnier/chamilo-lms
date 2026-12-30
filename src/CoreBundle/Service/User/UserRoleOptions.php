@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CoreBundle\Sis\SisConfig;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -39,6 +40,15 @@ final class UserRoleOptions
         'STUDENT_BOSS' => 'Superior (n+1)',
         'QUESTION_MANAGER' => 'Question manager',
         'GLOBAL_ADMIN' => 'Global admin',
+        'SIS_MANAGER' => 'SIS manager',
+        'SIS_SALARIES' => 'SIS salaries',
+    ];
+
+    private const array SIS_ROLE_CODES = [
+        'SIS_MANAGER',
+        'SIS_SALARIES',
+        'ROLE_SIS_MANAGER',
+        'ROLE_SIS_SALARIES',
     ];
 
     /**
@@ -61,6 +71,7 @@ final class UserRoleOptions
         private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
         private readonly PermissionHelper $permissionHelper,
         private readonly TranslatorInterface $translator,
+        private readonly SisConfig $sisConfig,
     ) {}
 
     /**
@@ -100,7 +111,7 @@ final class UserRoleOptions
             $names[$code] ??= ucwords(strtolower(str_replace('_', ' ', (string) preg_replace('/^ROLE_/', '', $code))));
         }
 
-        return $names;
+        return $this->withoutHiddenSisRoles($names);
     }
 
     /**
@@ -144,7 +155,7 @@ final class UserRoleOptions
             }
         }
 
-        return $options;
+        return $this->withoutHiddenSisRoles($options);
     }
 
     /**
@@ -194,5 +205,23 @@ final class UserRoleOptions
     private function isEnabled(string $setting): bool
     {
         return 'true' === $this->settingsManager->getSetting($setting, true);
+    }
+
+    /**
+     * @param array<string, string> $roles
+     *
+     * @return array<string, string>
+     */
+    private function withoutHiddenSisRoles(array $roles): array
+    {
+        if ($this->sisConfig->isEnabled()) {
+            return $roles;
+        }
+
+        foreach (self::SIS_ROLE_CODES as $code) {
+            unset($roles[$code]);
+        }
+
+        return $roles;
     }
 }

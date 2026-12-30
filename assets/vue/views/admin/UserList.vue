@@ -592,9 +592,15 @@ const roleOptions = {
   ROLE_PLATFORM_ADMIN: "Administrator",
 }
 
-const roleSelectOptions = computed(() =>
-  Object.entries(roleOptions).map(([value, label]) => ({ label: t(label), value })),
-)
+const roleSelectOptions = computed(() => {
+  const options = { ...roleOptions }
+  if (true === platformConfigStore.sisEnabled) {
+    options.ROLE_SIS_MANAGER = "SIS manager"
+    options.ROLE_SIS_SALARIES = "SIS salaries"
+  }
+
+  return Object.entries(options).map(([value, label]) => ({ label: t(label), value }))
+})
 
 function formatRole(role) {
   const upper = role.toUpperCase()

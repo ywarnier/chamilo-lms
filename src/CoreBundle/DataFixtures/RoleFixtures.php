@@ -85,6 +85,20 @@ class RoleFixtures extends Fixture
                 'description' => 'Manages groups of students',
                 'systemRole' => false,
             ],
+            [
+                'code' => 'SIS_MANAGER',
+                'constantValue' => 11,
+                'title' => 'SIS manager',
+                'description' => 'Manages the Student Information System',
+                'systemRole' => false,
+            ],
+            [
+                'code' => 'SIS_SALARIES',
+                'constantValue' => 12,
+                'title' => 'SIS salaries',
+                'description' => 'Manages SIS staff salaries',
+                'systemRole' => false,
+            ],
         ];
 
         foreach ($roles as $roleData) {

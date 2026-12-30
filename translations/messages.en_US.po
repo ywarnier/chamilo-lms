@@ -48410,3 +48410,18 @@ msgstr "ONSS/RSZ"
 
 msgid "monthly"
 msgstr "monthly"
+
+msgid "SIS manager"
+msgstr "SIS manager"
+
+msgid "SIS salaries"
+msgstr "SIS salaries"
+
+msgid "Staff"
+msgstr "Staff"
+
+msgid "Guardians"
+msgstr "Guardians"
+
+msgid "CFWB identifier"
+msgstr "CFWB identifier"

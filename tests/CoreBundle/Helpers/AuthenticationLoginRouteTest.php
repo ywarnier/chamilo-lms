@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -46,6 +47,17 @@ final class AuthenticationLoginRouteTest extends TestCase
     /**
      * A route of several segments could shadow a deeper page of the platform, and anything else cannot be a path.
      */
+    public function testTheReservedSisLoginRouteFailsClearly(): void
+    {
+        $helper = $this->createHelper([
+            'oauth2' => ['azure' => ['enabled' => true, 'route' => 'sis']],
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The login route "sis" is reserved for the Student Information System.');
+        $helper->getLoginRoutes();
+    }
+
     public function testARouteThatIsNotOneSegmentIsIgnored(): void
     {
         $helper = $this->createHelper([

@@ -1,131 +1,84 @@
 # DESIGN — Chamilo SIS: the /sis area (core, gated by sis.yaml)
 
-Status: first core implementation on branch `sis`. The earlier proof of concept was a plugin (`public/plugin/SisManage/`); that approach is abandoned.
+Status: People section implemented on branch `sis` (2026-12-30). The earlier proof of concept was a plugin; that approach is abandoned.
 
 ## 1. Goals and scope
 
-Add a **Student Information System (SIS)** to Chamilo for school and training-company administration: staff, salaries, training costs and training planning, under a top-level path `/sis` (analogous to `/admin`). The default feature set is **country-neutral**; **country packs** add country-specific fields, rules and reports.
+Add a **Student Information System (SIS)** to Chamilo for school and training-company administration: staff, salaries, training costs and training planning, under `/sis`. The default feature set is **country-neutral**; **country packs** add country-specific fields, rules and reports.
+
+Audience (2026-12-30): **both schools and training companies, schools first**.
 
 Decisions:
-- **Core integration**, not a plugin. The SIS ships with Chamilo but stays off until an administrator copies `config/packages/sis.yaml.dist` to `config/packages/sis.yaml` and sets `enabled: true`.
-- Enabling stays **only** in that server file. There is no Administration toggle.
-- When the file is missing or `enabled` is not true, the SIS is invisible to everyone, platform administrators included.
-- **SIS tables are always created by regular Doctrine migrations**, whether or not `sis.enabled` is true. The rest of Chamilo must keep working with those tables present. This first iteration has no SIS tables yet.
-- **No Dolibarr runtime dependency**. `ywarnier/dolibarr-chamilo` is reference material only.
-- Platform administrators only for now. `ROLE_HR` can be added later without changing the enable flag.
+- **Core integration**, not a plugin. Enabled only by copying `config/packages/sis.yaml.dist` to `config/packages/sis.yaml` and setting `enabled: true`. No Administration toggle.
+- When the file is missing or `enabled` is not true, the SIS is invisible to everyone, including platform administrators. The new SIS roles do not appear in role pickers while the SIS is disabled.
+- **SIS tables are always created by regular Doctrine migrations**, whether or not `sis.enabled` is true.
+- Storage: reuse `user`, `usergroup` / `usergroup_rel_user`, `session`, `course`, `room`, `branch`, and extra fields where they fit. Add `sis_*` tables only for what is missing. Every SIS row that is about a person references `user.id`.
+- One SIS for the **whole installation**, not per access URL. People lists can filter by URL when that filter is cheap (`access_url_rel_user`).
+- Guardians are always Chamilo users. `user_rel_user` is the social / HR / student-boss graph; its parent type is commented out and it has no payer share. Guardian links therefore live in `sis_guardian`.
+- Access: platform admins and the new `ROLE_SIS_MANAGER`. Salaries need `ROLE_SIS_SALARIES` on top of SIS manager. Admins keep full access through the role hierarchy.
+- Salaries (later): full payroll calculation (gross to net, contributions), delegated to country packs.
+- Dolibarr is ignored for now and is not a near-term roadmap step.
+- First real country pack: Belgium, French-speaking community (Fédération Wallonie-Bruxelles). The neutral pack stays usable everywhere.
+- The login route name `sis` is reserved. `authentication.yaml` cannot use it; the helper throws a clear error.
 
-## 2. What this iteration implements
+## 2. Roles and permissions
 
-Parity with the plugin PoC, no new business features:
+Chamilo 3 gates administration with Symfony roles (`ROLE_HR`, `ROLE_QUESTION_MANAGER`, …), assignable on the user add/edit forms. The `permission` / `permission_rel_role` tables exist, but they are a separate RBAC overlay and are not how those admin roles are granted.
 
-| Item | Location |
-| --- | --- |
-| Enable flag and country pack | `config/packages/sis.yaml` (`sis.enabled`, `sis.country_pack`); example in `sis.yaml.dist` |
-| Symfony configuration tree | `src/CoreBundle/DependencyInjection/SisConfiguration.php`, `SisExtension.php` |
-| Runtime config | `src/CoreBundle/Sis/SisConfig.php` |
-| 404 while disabled | `src/CoreBundle/Sis/SisRequestSubscriber.php` |
-| SPA shell + data endpoint | `src/CoreBundle/Controller/SisManageController.php` |
-| Vue pages | `assets/vue/views/sis/`, `assets/vue/router/sis.js` |
-| Country packs | `src/CoreBundle/Sis/Country/packs/default.php`, `be.php` |
-| Admin entry | Administration index block, only when enabled |
+Chosen design:
+- `ROLE_SIS_MANAGER` — People and the other non-salary SIS sections.
+- `ROLE_SIS_SALARIES` — salary screens later; implies `ROLE_SIS_MANAGER`.
+- `ROLE_ADMIN` implies both.
 
-Pages (placeholders):
+Both roles are rows in `role` (`SIS_MANAGER`, `SIS_SALARIES`) so they appear in the same pickers as the other extra roles, but only while `sis.enabled` is true.
 
-| Page | URL |
-| --- | --- |
-| Manage dashboard | `/sis` |
-| People management | `/sis/people` |
-| Staff salaries | `/sis/salaries` |
-| Training costs | `/sis/costs` |
-| Training planning | `/sis/planning` |
-| Dashboard data | `/sis-data` |
+## 3. People data model
 
-`/sis-data` follows the repository convention of a `-data` suffix next to the SPA path (same shape as the former `/manage-data`).
+Reused tables:
+- `user` — students, staff, guardians
+- `usergroup`, `usergroup_rel_user` — classes
+- `access_url_rel_user` — optional URL filter
 
-### Enable
+New tables (migration `V310/Version20261230120000`):
+- `sis_person` — one row per user: student/staff/guardian flags, student number, staff number, job title, contract type, national register number, CFWB identifier, created/updated at/by
+- `sis_guardian` — guardian user ↔ student user, relationship type, payer flag, payer share, created/updated at/by
 
-1. Copy `config/packages/sis.yaml.dist` to `config/packages/sis.yaml`.
-2. Set `sis.enabled: true`. Optionally set `sis.country_pack` (`default` or `be`).
-3. Clear the Symfony cache.
-4. Sign in as a platform administrator. **Administration** shows a **Manage** block; `/sis` opens the dashboard.
+## 4. FWB people fields
 
-`config/packages/sis.yaml` is gitignored so a local enablement is not committed. There is no setting in Administration > Settings, and no switch on the admin index, to turn the SIS on or off.
+See `docs-sis/FWB-PEOPLE.md`. Implemented now:
+- Belgian national register / BIS number, 11 digits, modulo 97 checksum (with the post-2000 prefix rule)
+- CFWB identifier (`cfwb_id`), stored as an opaque string; SIEL uses it as `ScolarisableId` / identifiant CFWB. No invented checksum.
 
-### Why Vue, not Twig
+## 5. Screens and API
 
-New administration areas in Chamilo 3 are Vue SPA pages: `/admin` is a Vue shell, admin lists use `Base*` components, and every new Vue route declares a breadcrumb. Twig is not used for core admin screens. These first SIS pages follow that pattern. The SPA HTML is served by `SisManageController` rather than `IndexController` so a disabled SIS, or a non-admin visitor, never receives the Vue shell.
+Vue under `/sis/people`: list/search, create, edit, view for students, staff and guardians; classes reuse usergroups.
 
-### Why the `sis:` root
+API under `/sis-data/people`, `/sis-data/guardians`, `/sis-data/classes`. Writes are POST/PUT/PATCH/DELETE and go through `CsrfProtectionListener`. Access: 404 if SIS disabled; admin or SIS manager otherwise.
 
-A dedicated Symfony configuration tree (`sis.enabled`, `sis.country_pack`) matches the request for `config/packages/sis.yaml`, validates types, and supplies defaults when the file is absent. Parameters-only YAML would work but would not reject unknown keys or coerce types. The tree is registered from `Kernel::build()` so the SIS stays inside CoreBundle.
+## 6. Neutral default and country packs
 
-## 3. Neutral default feature set
+Unchanged: `default` and `be` packs, allowlisted, fallback to neutral. Pack labels go through the core catalogs. The `be` pack now drives national-register validation.
 
-Derived from the comparison in `RESEARCH.md` (RosarioSIS as main functional inspiration, OpenSIS for academic structure, AlekSIS for modularity):
+## 7. Roadmap
 
-| Area | Neutral default | Reuse in Chamilo |
-| --- | --- | --- |
-| People / staff records | Staff number, job title, contract type; students/trainees; guardians | `src/CoreBundle/Entity/User.php`, extra fields (`ExtraField.php`) |
-| Contracts & salaries | Contracts, salary amount, pay period, payments, staff balances | new SIS tables (later) |
-| Training costs & budgets | Income/expenses per course or session, fees, payments, balances | `Course.php`, `Session.php`, BuyCourses payments as reference |
-| Training planning | Rooms, occurrences (date/time, room, teacher), calendar | `Room.php`, `Session.php`, attendance calendars |
-| Rooms / resources | Rooms and branches | `Room.php`, `Branch.php` |
-| Students / trainees admin | Enrolment status, guardians, classes | `Usergroup.php` (classes), `SessionRelUser.php` |
-| Enrolments & fees | Enrolments linked to fees | `SessionRelCourseRelUser.php`, `CourseRelUser` |
-| Reporting | Lists and CSV/PDF exports, monthly stats | existing export helpers |
+1. Plugin PoC (done, superseded).
+2. Core skeleton: `/sis`, `sis.yaml` gate, country packs.
+3. **People (this iteration)**: students, staff, guardians, classes.
+4. Training planning: rooms, occurrences, teacher assignment.
+5. Training costs and fees.
+6. Staff salaries: full payroll (gross to net, contributions) in country packs.
+7. FWB reports once the legal list is confirmed.
+8. Roles refinement if a dedicated salaries UI needs more than `ROLE_SIS_SALARIES`.
 
-## 4. Country-specific customization
+## 8. Security and privacy
 
-- A **country pack** is a PHP file returning an array in `src/CoreBundle/Sis/Country/packs/`: `default.php` (neutral) plus `be.php`. Packs are not web-accessible.
-- Pack labels and field names are English source strings, translated through the core catalogs (`messages.*.po`, `assets/locales/*.json`), like the other SIS UI strings.
-- The active pack is `sis.country_pack` in `sis.yaml`.
-- Loading: the selected code must match `/^[a-z][a-z0-9_]{0,15}$/` and be one of the packs discovered on disk; otherwise the neutral pack is used. The selected pack overrides the neutral pack one level deep.
-- Later evolution: packs can ship field definitions, validators, payroll calculators as tagged services, and report templates.
+- Disabled: `/sis*` and `/sis-data*` answer 404. SIS roles hidden in pickers.
+- Enabled: People requires admin or `ROLE_SIS_MANAGER`. Salaries placeholder requires admin or `ROLE_SIS_SALARIES`.
+- National register numbers are personal data: restrict to SIS managers, minimise display, support later GDPR export/erasure.
 
-## 5. Architecture in Chamilo 3
+## 9. Open questions
 
-- **Now**: core Vue placeholders, admin-only, gated by `sis.yaml`. No SIS tables.
-- **Next**: Doctrine entities for staff records, contracts, salary payments, cost entries, planning occurrences. **Migrations always run**, including on platforms where the SIS stays disabled. Tables may exist unused; they must not break the rest of Chamilo.
-- **Roles**: `ROLE_HR` already exists. Proposal: SIS read for `ROLE_HR`, salary data only for a dedicated permission, configuration for `ROLE_ADMIN`.
-- **UI**: Vue, base components, breadcrumbs.
-- **Reuse**: users, courses, sessions, usergroups (classes), rooms, branches, extra fields. SIS tables reference `user.id`.
-
-## 6. Reuse plan
-
-- **Dolibarr module** (`ywarnier/dolibarr-chamilo`): data model (student/guardian with payer share, enrolment, class membership with dates, occurrences with rooms, attendance presence, teacher assignments), pure rules in `lib/schoollogic.lib.php`, sync/reconciliation design. Salaries and training costs are not implemented there.
-- **RosarioSIS**: staff salaries and payments, income/expenses, student fees and balances, scheduling with course periods, plugin action hooks.
-- **OpenSIS**: student records, staff records, scheduling, report cards.
-- **AlekSIS**: core + optional apps model, which maps to neutral core + country/feature packs.
-
-## 7. Integration with Dolibarr
-
-- **Replace**: SIS inside Chamilo becomes the administration tool; Dolibarr stays optional for accounting.
-- **Sync**: keep Dolibarr as the accounting/invoicing system and exchange enrolments, fees and payments through the REST API.
-- Recommendation: build the SIS natively, add an optional Dolibarr export/sync later.
-
-## 8. Roadmap
-
-1. **Plugin PoC (done, superseded)**: plugin pages, country packs, admin-only.
-2. **Core skeleton (this branch)**: `/sis` in core, `sis.yaml` gate, country packs, placeholder Vue pages.
-3. **MVP**: entities and list/create/edit screens for people, salaries, costs, planning. Tables added by regular migrations.
-4. **Fees & enrolments**: link enrolments to fees and payments; guardian payer shares.
-5. **Country packs**: Belgium pack with real fields and reports; pack API for third parties.
-6. **Roles & reporting**: HR role permissions, dashboards, exports, optional Dolibarr sync.
-
-## 9. Security and privacy
-
-- Disabled: `/sis*` and `/sis-data` answer 404 before authentication. No admin block, no `sis` key in `/platform-config/list`.
-- Enabled: platform administrator required, checked server-side. Other roles receive 403.
-- GET only in this iteration. Future writes are POST/PUT/PATCH/DELETE and are covered by `CsrfProtectionListener`.
-- Country pack selection is allowlisted; pack files live outside `public/`.
-- Vue templates escape interpolated values; no `v-html` of pack or user data.
-- Salary and national ID data: restrict to dedicated roles, audit changes, minimise retention, support GDPR export/erasure.
-
-## 10. Open questions
-
-1. Which roles besides admins: existing `ROLE_HR`, session managers, a new SIS manager role? Who may see salaries?
-2. Target users: schools (students, parents, classes) or training companies (trainees, corporate clients), or both?
-3. Should salaries include payroll calculation, or only record contracts and payments and export to payroll software?
-4. Dolibarr: replace it, or keep it for invoicing/accounting with sync?
-5. Which country packs first (Belgium?), and which legal fields/reports are required?
-6. Multi-URL: one SIS per portal, or one SIS for the whole installation?
+1. Should creating a SIS person always create a new Chamilo user, or also attach an existing account from a picker?
+2. Should a SIS manager who is not an admin get a menu entry outside Administration?
+3. Which FWB reports are required in the first reporting iteration?
+4. Training companies: which person fields replace the FWB school identifiers?

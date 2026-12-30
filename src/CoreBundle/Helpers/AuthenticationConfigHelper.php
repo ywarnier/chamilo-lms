@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
+use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 readonly class AuthenticationConfigHelper
@@ -439,7 +440,15 @@ readonly class AuthenticationConfigHelper
 
         $route = trim($route, " \t\n\r\0\x0B/");
 
-        return 1 === preg_match('/^[A-Za-z0-9_-]+$/', $route) ? $route : null;
+        if (1 !== preg_match('/^[A-Za-z0-9_-]+$/', $route)) {
+            return null;
+        }
+
+        if ('sis' === strtolower($route)) {
+            throw new InvalidArgumentException('The login route "sis" is reserved for the Student Information System.');
+        }
+
+        return $route;
     }
 
     /**

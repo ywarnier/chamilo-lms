@@ -851,6 +851,8 @@ router.beforeEach(async (to, from, next) => {
   const wantsHR = to.matched.some((record) => record.meta?.requiresHR === true)
   const wantsQuestionManager = to.matched.some((record) => record.meta?.requiresQuestionManager === true)
   const wantsSis = to.matched.some((record) => record.meta?.requiresSis === true)
+  const wantsSisManager = to.matched.some((record) => record.meta?.requiresSisManager === true)
+  const wantsSisSalaries = to.matched.some((record) => record.meta?.requiresSisSalaries === true)
 
   const mustBeLogged =
     !allowsAnonymousAccess &&
@@ -886,6 +888,18 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (wantsSis && true !== usePlatformConfig().sisEnabled) {
+    next({ name: "Home", replace: true })
+
+    return
+  }
+
+  if (wantsSisSalaries && !securityStore.isAdmin && !securityStore.isGranted("ROLE_SIS_SALARIES")) {
+    next({ name: "Home", replace: true })
+
+    return
+  }
+
+  if (wantsSisManager && !securityStore.isAdmin && !securityStore.isGranted("ROLE_SIS_MANAGER")) {
     next({ name: "Home", replace: true })
 
     return

@@ -101,6 +101,16 @@ final class SisManageControllerTest extends WebTestCase
             self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, $path.' must refuse a non-admin');
         }
 
+        $manager = $this->createUser('sis_manager_'.bin2hex(random_bytes(3)), '', '', 'ROLE_SIS_MANAGER');
+        self::assertNotNull($manager);
+        $client->loginUser($manager);
+        foreach (['/sis', '/sis/people', '/sis/costs', '/sis/planning', '/sis-data'] as $path) {
+            $client->request('GET', $path);
+            self::assertResponseIsSuccessful($path.' must be reachable by a SIS manager');
+        }
+        $client->request('GET', '/sis/salaries');
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN, 'A SIS manager without salaries permission cannot open salaries');
+
         $client->restart();
         foreach ($this->sisPaths() as $path) {
             $client->request('GET', $path);

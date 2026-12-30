@@ -134,7 +134,7 @@ class PlatformConfigurationController extends AbstractController
         ];
 
         // Omit the key entirely while the SIS is off, including for administrators.
-        if ($sisConfig->isEnabled() && $this->isGranted('ROLE_ADMIN')) {
+        if ($sisConfig->isEnabled() && ($this->isGranted('ROLE_ADMIN') || $this->isGranted('ROLE_SIS_MANAGER'))) {
             $configuration['sis'] = [
                 'enabled' => true,
             ];

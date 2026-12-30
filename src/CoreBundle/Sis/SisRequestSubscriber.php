@@ -34,7 +34,7 @@ final readonly class SisRequestSubscriber implements EventSubscriberInterface
         }
 
         $path = $event->getRequest()->getPathInfo();
-        if ('/sis' === $path || str_starts_with($path, '/sis/') || '/sis-data' === $path) {
+        if ('/sis' === $path || str_starts_with($path, '/sis/') || '/sis-data' === $path || str_starts_with($path, '/sis-data/')) {
             throw new NotFoundHttpException();
         }
     }

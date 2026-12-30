@@ -50235,3 +50235,18 @@ msgstr "ONSS/RSZ"
 
 msgid "monthly"
 msgstr "mensuel"
+
+msgid "SIS manager"
+msgstr "Gestionnaire SIS"
+
+msgid "SIS salaries"
+msgstr "Salaires SIS"
+
+msgid "Staff"
+msgstr "Personnel"
+
+msgid "Guardians"
+msgstr "Responsables"
+
+msgid "CFWB identifier"
+msgstr "Identifiant CFWB"
